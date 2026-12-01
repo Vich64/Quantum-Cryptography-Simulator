@@ -61,7 +61,10 @@ function PhotonTable({ run, step, selected, onSelect }) {
   const eve = run.eve_fraction > 0
   const big = run.n_photons <= 16
   const rows = [
-    { key: 'n', label: 'Photon', show: 1, cell: (p) => p.index },
+    {
+      key: 'n', label: 'Photon', show: 1,
+      cell: (p, i) => <button type="button" className="cellbtn" aria-pressed={i === selected} aria-label={`Follow photon ${p.index}`}>{p.index}</button>,
+    },
     { key: 'ab', label: "Alice's number", show: 1, cell: (p) => p.alice_bit },
     { key: 'af', label: "Alice's glasses", show: 1, cell: (p) => <GlassTag filter={p.alice_filter} /> },
     { key: 'ap', label: 'Stick sent', show: 1, cell: (p) => <Photon filter={p.alice_filter} bit={p.alice_bit} size={big ? 26 : 18} width={big ? 3 : 2.4} /> },
@@ -98,7 +101,7 @@ function PhotonTable({ run, step, selected, onSelect }) {
             {run.photons.map((p, i) => (
               <td key={i} className={`${colCls(p, i)} ${r.err?.(p) ? 'err' : ''}`} onClick={() => onSelect(i)}
                 title={`Photon ${p.index}: click to inspect its circuit`}>
-                {r.cell(p)}
+                {r.cell(p, i)}
               </td>
             ))}
           </tr>
