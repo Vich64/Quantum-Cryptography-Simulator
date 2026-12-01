@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { getHealth, runBB84, runSweep } from './api.js'
 import { AREA, Footer, Inspector, Stage, StatusTablet, TopBar } from './components/Chrome.jsx'
-import { cleverEvePercent, EveLeft, EveScreen } from './components/Eve.jsx'
+import { EveLeft, EveScreen } from './components/Eve.jsx'
 import { Home, LabTabs, LearnPath, learnStops, nextStop } from './components/Home.jsx'
 import { MISSIONS, Missions } from './components/Missions.jsx'
-import { QuizLeft, QuizScreen, quizStars } from './components/Quiz.jsx'
+import { QuizLeft, QuizScreen } from './components/Quiz.jsx'
+import { cleverEvePercent, quizStars } from './rules.js'
 import { SimLeft, SimScreen } from './components/Simulator.jsx'
 import { STORY_PAGES, StoryLeft, StoryScreen } from './components/Story.jsx'
 
