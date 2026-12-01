@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { getHealth, runBB84, runSweep } from './api.js'
+import { getHealth, runBB84, runRSA, runSweep } from './api.js'
 import { AREA, Footer, Inspector, Stage, StatusTablet, TopBar } from './components/Chrome.jsx'
 import { EveLeft, EveScreen } from './components/Eve.jsx'
 import { Home, LabTabs, LearnPath, learnStops, nextStop } from './components/Home.jsx'
 import { MISSIONS, Missions } from './components/Missions.jsx'
 import { QuizLeft, QuizScreen } from './components/Quiz.jsx'
-import { cleverEvePercent, quizStars } from './rules.js'
+import { buildRsaBody, DEFAULT_RSA_SETTINGS, RsaLeft, RsaScreen, RsaStatusTablet } from './components/RsaLab.jsx'
 import { SimLeft, SimScreen } from './components/Simulator.jsx'
 import { STORY_PAGES, StoryLeft, StoryScreen } from './components/Story.jsx'
+import { cleverEvePercent, quizStars } from './rules.js'
 
 const SAVE_KEY = 'qcs-stars-v1'
 const STORY_KEY = 'qcs-story-done-v1'
@@ -31,6 +32,10 @@ export default function App() {
   const [eveStep, setEveStep] = useState(1)
   const [sweep, setSweep] = useState(null)
   const [sweepBusy, setSweepBusy] = useState(false)
+  const [rsaSettings, setRsaSettings] = useState(DEFAULT_RSA_SETTINGS)
+  const [rsaRun, setRsaRun] = useState(null)
+  const [rsaBusy, setRsaBusy] = useState(false)
+  const [rsaError, setRsaError] = useState(null)
   const [storyPage, setStoryPage] = useState(0)
   const [mission, setMission] = useState(0)
   const [stars, setStars] = useState(loadStars)
@@ -114,6 +119,20 @@ export default function App() {
     }
   }
 
+  async function doRsaRun(nextSettings = rsaSettings) {
+    setRsaBusy(true)
+    setRsaError(null)
+    try {
+      setRsaRun(await runRSA(buildRsaBody(nextSettings)))
+      return true
+    } catch (e) {
+      setRsaError(e.message)
+      return false
+    } finally {
+      setRsaBusy(false)
+    }
+  }
+
   const views = {
     story: {
       left: <StoryLeft page={storyPage} setPage={setStoryPage} onStart={() => { setMission(0); setTab('missions') }} />,
@@ -130,16 +149,25 @@ export default function App() {
       screen: <EveScreen step={eveStep} setStep={setEveStep} settings={settings} run={run} sweep={sweep} sweepBusy={sweepBusy} onSweep={doSweep}
         selected={selected} onSelect={setSelected} />,
     },
+    rsa: {
+      left: <RsaLeft settings={rsaSettings} setSettings={setRsaSettings} run={rsaRun} busy={rsaBusy} error={rsaError} onRun={doRsaRun} />,
+      screen: <RsaScreen run={rsaRun} />,
+    },
     quiz: {
       left: <QuizLeft quiz={quiz} setQuiz={setQuiz} onFinish={(score) => setStar('quiz', quizStars(score))} onLab={() => setTab('simulator')} />,
       screen: <QuizScreen quiz={quiz} setQuiz={setQuiz} />,
     },
   }
   const v = views[tab]
-  const labTab = tab === 'simulator' || tab === 'eve'
+  const labTab = tab === 'simulator' || tab === 'eve' || tab === 'rsa'
   const revealed = { kept: tab !== 'simulator' || step >= 3, errors: tab !== 'simulator' || step >= 4 }
   // The inspector stays closed until a photon is tapped (photon table, or the Spy Lab's spy map).
   const showInspector = run && selected != null && (tab === 'simulator' || (tab === 'eve' && eveStep === 3))
+  const stageTablet = tab === 'rsa'
+    ? <RsaStatusTablet run={rsaRun} health={health} />
+    : labTab
+      ? <StatusTablet run={run} revealed={revealed} healthError={healthError} />
+      : null
 
   return (
     <>
@@ -153,7 +181,7 @@ export default function App() {
           <Missions mission={mission} setMission={setMission} stars={stars} setStar={setStar}
             onQuiz={() => setTab('quiz')} onLab={tryInLab} />
         </div>
-        {v && <Stage left={v.left} screen={v.screen} tablet={labTab ? <StatusTablet run={run} revealed={revealed} healthError={healthError} /> : null} />}
+        {v && <Stage left={v.left} screen={v.screen} tablet={stageTablet} />}
         {showInspector && (
           <Inspector run={run} index={selected} step={tab === 'eve' ? 5 : step} onClose={() => setSelected(null)}
             hint={tab === 'eve' ? 'Tap another square in the spy map to follow a different photon.' : 'Tap any column in the photon table to follow another photon.'} />
