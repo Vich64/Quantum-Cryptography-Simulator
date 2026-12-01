@@ -12,9 +12,13 @@ export const DEFAULT_RSA_SETTINGS = {
   seed: '',
   eveIntercept: true,
   eveFactor: true,
+  eveShor: false, // quantum Eve: Shor's algorithm, simulated for locks up to SHOR_MAX_BITS
   maxSteps: 100000,
   tamperBlock: '', // '' = none, or string index '0', '1', ...
 }
+
+// Same limit as MAX_BITS in backend/shor.py: bigger locks need too many qubits to simulate.
+const SHOR_MAX_BITS = 8
 
 export function buildRsaBody(s) {
   const body = { message: s.message }
@@ -33,10 +37,11 @@ export function buildRsaBody(s) {
   if (s.seed !== '') body.seed = Number(s.seed)
 
   const tamper = s.tamperBlock === '' ? null : Number(s.tamperBlock)
-  if (s.eveIntercept || s.eveFactor || tamper !== null) {
+  if (s.eveIntercept || s.eveFactor || s.eveShor || tamper !== null) {
     body.eve = {
       intercept: Boolean(s.eveIntercept),
       factor: Boolean(s.eveFactor),
+      shor: Boolean(s.eveShor),
       max_steps: Number(s.maxSteps),
       tamper_block: tamper,
     }
@@ -61,11 +66,12 @@ export function RsaStatusTablet({ run, healthError }) {
     </div>
   )
   const eve = run.eve
-  const cracked = Boolean(eve?.factoring?.factored)
+  const quantumCracked = Boolean(eve?.quantum?.factored)
+  const cracked = Boolean(eve?.factoring?.factored) || quantumCracked
   const badge = !eve
     ? { cls: 'idle', label: 'Eve was off' }
     : cracked
-      ? { cls: 'bad', label: 'Eve cracked the lock! No alarm' }
+      ? { cls: 'bad', label: quantumCracked ? 'Quantum Eve cracked the lock! No alarm' : 'Eve cracked the lock! No alarm' }
       : { cls: 'good', label: 'Lock held · 0% protocol alarm' }
 
   return (
@@ -88,10 +94,13 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
     setSettings({ ...settings, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
   function applyPreset(kind) {
+    const base = { ...settings, e: '', eveIntercept: true, maxSteps: 100000, tamperBlock: '' }
     const next =
       kind === 'small'
-        ? { ...settings, mode: 'small', p: '11', q: '13', e: '', eveIntercept: true, eveFactor: true, maxSteps: 100000, tamperBlock: '' }
-        : { ...settings, mode: 'random', primeBits: 32, e: '', eveIntercept: true, eveFactor: true, maxSteps: 100000, tamperBlock: '' }
+        ? { ...base, mode: 'small', p: '11', q: '13', eveFactor: true, eveShor: false }
+        : kind === 'shor'
+          ? { ...base, mode: 'small', p: '11', q: '13', eveFactor: false, eveShor: true }
+          : { ...base, mode: 'random', primeBits: 32, eveFactor: true, eveShor: false }
     setSettings(next)
     onRun(next)
   }
@@ -123,6 +132,10 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
         <button type="button" className="btn-ghost-dark" disabled={busy} onClick={() => applyPreset('big')}
           title="Big 64-bit lock that stops Eve's trial division">
           <Icon name="lock" size={16} /> Big lock (32-bit primes)
+        </button>
+        <button type="button" className="btn-ghost-dark" disabled={busy} onClick={() => applyPreset('shor')}
+          title="Tiny lock (11 × 13) attacked by a quantum Eve running Shor's algorithm">
+          <Icon name="spy" size={16} /> Quantum Eve (Shor)
         </button>
       </div>
 
@@ -198,6 +211,13 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
             </select>
           </label>
         )}
+        <label className="flex items-start gap-2 text-[14px]">
+          <input type="checkbox" checked={settings.eveShor} onChange={set('eveShor')} className="accent-[var(--eve)] w-4 h-4 mt-1" />
+          <span>
+            Quantum Eve: crack it with <b>Shor's algorithm</b>
+            <span className="block text-[12px] muted">A real Qiskit simulation. Only locks up to {SHOR_MAX_BITS} bits (like 11 × 13) fit in a simulator.</span>
+          </span>
+        </label>
         <label className="block text-[13px]">
           Secretly change one locked block (tamper)
           <select className="field w-full mt-0.5" value={settings.tamperBlock} onChange={set('tamperBlock')}>
@@ -231,6 +251,71 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
   )
 }
 
+const SHOR_OUTCOME = {
+  factored: 'found the factors',
+  no_period: 'measured phase 0: no clue, try again',
+  odd_period: 'odd period: try another a',
+  trivial_root: 'unlucky period: try another a',
+  even: 'n is even: 2 is a factor',
+}
+
+/** Quantum Eve: what Shor's algorithm did, try by try. */
+function ShorResult({ run, q, num }) {
+  if (q.too_big) {
+    return (
+      <div className="note warn text-[13px] break-words">
+        <b>{num}. Quantum Eve (Shor's algorithm):</b> this {q.n_bits}-bit lock needs {q.qubits} qubits in her circuit, more than this
+        simulator handles (up to {q.max_bits}-bit locks). A big enough quantum computer would not have that limit:
+        Shor's algorithm only needs time that grows <b>polynomially</b> with the key size, so even 2048-bit RSA would fall.
+      </div>
+    )
+  }
+  const last = q.attempts[q.attempts.length - 1]
+  const ms = q.elapsed_ms != null ? ` (${(q.elapsed_ms / 1000).toFixed(1)} s on a simulator)` : ''
+  return (
+    <div className={`note ${q.factored ? 'bad' : 'warn'} text-[13px] break-words space-y-2`}>
+      {q.factored ? (
+        <div>
+          <b>{num}. Quantum Eve cracked it with Shor's algorithm!</b> {last.outcome === 'factored'
+            ? <>Her {q.qubits}-qubit circuit found that the powers of <span className="bits">a = {last.a}</span> repeat every{' '}
+              <span className="bits">r = {last.period}</span> steps, and <span className="bits">gcd(a^(r/2) ± 1, n)</span> gave</>
+            : <>{SHOR_OUTCOME[last.outcome]}, giving</>}{' '}
+          <b className="whitespace-nowrap">{fmtInt(run.n)} = {q.recovered_factors[0]} × {q.recovered_factors[1]}</b> in {q.attempts.length}{' '}
+          {q.attempts.length === 1 ? 'try' : 'tries'}{ms}. She rebuilt <span className="bits">d = {fmtInt(q.recovered_d)}</span>
+          {q.recovered_message != null
+            ? <> and read <b className="bits break-all">"{q.recovered_message}"</b>.</>
+            : '. (Turn on "Copy locked numbers" so she also has the message.)'}
+        </div>
+      ) : (
+        <div>
+          <b>{num}. Quantum Eve didn't find the period this time</b> ({q.attempts.length} tries{ms}). Shor's algorithm is probabilistic: send again and she will usually get it.
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[12px]">
+          <thead>
+            <tr className="text-left muted"><th className="py-0.5 pr-2">Try</th><th className="pr-2">a</th><th className="pr-2">Measured phase</th><th className="pr-2">Period r</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            {q.attempts.map((t, i) => (
+              <tr key={i} className="border-t border-[var(--line)]">
+                <td className="py-0.5 pr-2">{i + 1}</td>
+                <td className="bits pr-2">{t.a ?? '–'}</td>
+                <td className="bits pr-2">{t.measured != null ? `${t.measured}/2^${t.phase_bits} ≈ ${t.phase.toFixed(4)}` : '–'}</td>
+                <td className="bits pr-2">{t.period ?? '–'}</td>
+                <td>{SHOR_OUTCOME[t.outcome]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        Still <b>no alarm</b>: RSA can't tell a quantum spy from no spy. In BB84 the photons themselves give Eve away.
+      </div>
+    </div>
+  )
+}
+
 function EveCorner({ run }) {
   const eve = run.eve
   if (!eve) {
@@ -245,6 +330,9 @@ function EveCorner({ run }) {
   }
 
   const f = eve.factoring
+  // Number only the attacks that are shown, in order.
+  const shown = [eve.intercepted_ciphertext, f?.attempted, eve.quantum?.attempted, eve.tamper].map(Boolean)
+  const num = (i) => shown.slice(0, i + 1).filter(Boolean).length
   const t = eve.tamper
 
   return (
@@ -263,7 +351,7 @@ function EveCorner({ run }) {
       {/* 1. Passive interception */}
       {eve.intercepted_ciphertext && (
         <div className="note warn text-[13px] break-words">
-          <b>1. Silent copy:</b> Eve copied all <b>{eve.intercepted_ciphertext.length}</b> locked numbers:{' '}
+          <b>{num(0)}. Silent copy:</b> Eve copied all <b>{eve.intercepted_ciphertext.length}</b> locked numbers:{' '}
           <span className="bits break-all">{eve.intercepted_ciphertext.slice(0, 10).join(', ')}{eve.intercepted_ciphertext.length > 10 ? ', …' : ''}</span>.
           Because classical numbers can be copied without touching them, <b>Alice and Bob have no idea she listened</b>.
         </div>
@@ -275,7 +363,7 @@ function EveCorner({ run }) {
           style={!f.factored ? { background: 'var(--tint)', borderColor: 'var(--good)' } : undefined}>
           {f.factored ? (
             <>
-              <b>2. Padlock cracked!</b> Eve split <b className="break-all">n = {fmtInt(run.n)}</b> into{' '}
+              <b>{num(1)}. Padlock cracked!</b> Eve split <b className="break-all">n = {fmtInt(run.n)}</b> into{' '}
               <b className="break-all">{fmtInt(f.recovered_factors[0])} × {fmtInt(f.recovered_factors[1])}</b> in just{' '}
               <b>{fmtInt(f.steps_used)}</b> {f.steps_used === 1 ? 'try' : 'tries'} ({f.elapsed_ms.toFixed(2)} ms).
               She rebuilt Bob's secret key <span className="bits break-all">d = {fmtInt(f.recovered_d)}</span>
@@ -285,17 +373,20 @@ function EveCorner({ run }) {
             </>
           ) : (
             <>
-              <b>2. Padlock held!</b> Eve tried <b>{fmtInt(f.steps_used)}</b> divisors in {f.elapsed_ms.toFixed(1)} ms and gave up.
+              <b>{num(1)}. Padlock held!</b> Eve tried <b>{fmtInt(f.steps_used)}</b> divisors in {f.elapsed_ms.toFixed(1)} ms and gave up.
               Splitting <b className="break-all">n = {fmtInt(run.n)}</b> ({run.n_bits} bits) could take up to <b>{fmtInt(f.worst_case_steps)}</b> tries by trial division.
             </>
           )}
         </div>
       )}
 
-      {/* 3. Tampering */}
+      {/* 3. Quantum Eve: Shor's algorithm */}
+      {eve.quantum?.attempted && <ShorResult run={run} q={eve.quantum} num={num(2)} />}
+
+      {/* 4. Tampering */}
       {t && (
         <div className="note bad text-[13px] break-words">
-          <b>3. Sneaky change (tampering):</b> Eve changed block #{t.block_index + 1} from{' '}
+          <b>{num(3)}. Sneaky change (tampering):</b> Eve changed block #{t.block_index + 1} from{' '}
           <span className="bits break-all">{fmtInt(t.original_c)}</span> to <span className="bits break-all">{fmtInt(t.tampered_c)}</span>.
           Bob unlocked <span className="bits">{t.bob_got_m}</span> ({t.bob_got_char ? `"${t.bob_got_char}"` : 'junk'}) instead of{' '}
           <span className="bits">{t.expected_m}</span> — and <b>no spy alarm went off</b>!
@@ -445,6 +536,14 @@ export function RsaScreen({ run }) {
             <li>
               <b>RSA vs BB84:</b> RSA relies on factoring being slow on classical computers (which a large quantum computer running Shor's algorithm could break),
               and copying ciphertext leaves <b>0% disturbance</b>. BB84 relies on quantum mechanics so eavesdropping disturbs photons and raises the error rate (QBER).
+            </li>
+            <li>
+              <b>Shor's algorithm (quantum Eve):</b> pick a random <span className="bits">a</span> coprime to n (an a that shares a factor with n would already give the answer classically, so the lab skips those to show the quantum step). The period r of
+              <span className="bits"> aˣ mod n</span> is found by quantum phase estimation of <span className="bits">U|x⟩ = |a·x mod n⟩</span>:
+              the measured phase is ≈ <span className="bits">s/r</span>, and continued fractions recover r. If r is even and
+              <span className="bits"> a^(r/2) ≢ −1</span>, then <span className="bits">gcd(a^(r/2) ± 1, n)</span> are the factors.
+              This lab runs the semiclassical version (one control qubit, measured and reset for each of 2·log₂n phase bits,
+              plus log₂n work qubits), so n = 143 needs only 9 qubits.
             </li>
           </ul>
         </section>
