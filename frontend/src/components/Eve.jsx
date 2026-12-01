@@ -130,7 +130,7 @@ function MistakeBars({ run }) {
       </p>
       <ResponsiveContainer width="100%" height={130}>
         <BarChart data={bars} layout="vertical" margin={{ top: 16, right: 24, bottom: 0, left: 4 }}>
-          <XAxis type="number" domain={[0, 0.5]} tickFormatter={asPct} tick={axis} ticks={[0, 0.11, 0.25, 0.5]} />
+          <XAxis type="number" domain={[0, 0.5]} tickFormatter={asPct} tick={axis} ticks={[0, LIMIT, 0.25, 0.5]} />
           <YAxis type="category" dataKey="name" width={130} tick={axis} />
           <Tooltip formatter={(v) => pct(v, 1)} />
           <ReferenceLine x={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line 11%', position: 'top', fontSize: 12, fill: INK }} />
@@ -358,7 +358,7 @@ function Sweep({ sweep, sweepBusy, onSweep }) {
           <LineChart data={sweep.points} margin={{ top: 8, right: 16, bottom: 0, left: -12 }}>
             <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis dataKey="eve_percent" tickFormatter={(v) => `${v}%`} tick={axis} />
-            <YAxis domain={[0, 0.35]} tickFormatter={asPct} tick={axis} ticks={[0, 0.11, 0.25]} />
+            <YAxis domain={[0, 0.35]} tickFormatter={asPct} tick={axis} ticks={[0, LIMIT, 0.25]} />
             <Tooltip formatter={(v) => pct(v, 1)} labelFormatter={(l) => `Eve peeks at ${l}%`} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <ReferenceLine y={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line', position: 'insideTopLeft', fontSize: 12, fill: INK }} />

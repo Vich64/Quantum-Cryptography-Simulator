@@ -1,6 +1,7 @@
 import { Icon } from './Icons.jsx'
 import { Bubble, Glasses, GlassTag } from './Characters.jsx'
 import { Photon, sym } from './Photon.jsx'
+import { QBER_LIMIT } from '../rules.js'
 
 const BAD = '#E0344B'
 export const pct = (v, d = 0) => (v == null ? '–' : `${(v * 100).toFixed(d)}%`)
@@ -20,20 +21,28 @@ const STEPS = [
   { title: 'Step 5 · Secret key ready', who: 'alice', body: <>The kept numbers we did <b>not</b> say out loud become our secret key. Bob has his own copy.</> },
 ]
 
-export function ErrorMeter({ value, label }) {
+const METER_MAX = 0.5
+
+/** Error rate on a 0–50% bar, with the spy line marked. Green under the line, red over it. */
+export function ErrorMeter({ value, label, limitText = `spy line (${pct(QBER_LIMIT)})` }) {
   const v = value ?? 0
-  const bad = v > 0.11
+  const color = v > QBER_LIMIT ? 'var(--bad)' : 'var(--good)'
+  const at = (x) => `${(Math.min(x, METER_MAX) / METER_MAX) * 100}%`
   return (
     <div>
       <div className="flex justify-between text-[11px] mb-1">
         <span className="muted">{label}</span>
-        <b style={{ color: bad ? 'var(--bad)' : 'var(--good)' }}>{pct(value, 1)}</b>
+        <b style={{ color }}>{pct(value, 1)}</b>
       </div>
-      <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={50} aria-valuenow={Math.round(v * 100)} aria-label={label}>
-        <i style={{ width: `${Math.min(v / 0.5, 1) * 100}%`, background: bad ? 'var(--bad)' : 'var(--good)' }} />
-        <span className="limit" style={{ left: `${(0.11 / 0.5) * 100}%` }} title="11% safety limit" />
+      <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={METER_MAX * 100} aria-valuenow={Math.round(v * 100)} aria-label={label}>
+        <i style={{ width: at(v), background: color }} />
+        <span className="limit" style={{ left: at(QBER_LIMIT) }} title={limitText} />
       </div>
-      <div className="flex justify-between text-[10px] muted mt-0.5"><span>0%</span><span style={{ marginLeft: "12%" }}>spy line (11%)</span><span>50%</span></div>
+      <div className="relative h-4 text-[10px] muted mt-0.5">
+        <span className="absolute left-0">0%</span>
+        <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(QBER_LIMIT) }}>{limitText}</span>
+        <span className="absolute right-0">{pct(METER_MAX)}</span>
+      </div>
     </div>
   )
 }
