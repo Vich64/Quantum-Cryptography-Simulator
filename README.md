@@ -118,6 +118,13 @@ Then open http://localhost:5173. Vite forwards `/api` to port 8000.
    - `eve_caught` and the known-key-bit counts match the per-photon data
    - a clever Eve at 40% stays under 11% yet knows many key bits
    - the API accepts `noise_percent` on `/api/run` and `/api/sweep`
+
+   The frontend rules (one-time pad lock and unlock, Clever Eve %, star scoring) have their own tests, run with Node's built-in test runner:
+
+   ```powershell
+   cd frontend
+   npm test
+   ```
 2. **In the browser:**
    - Footer: it should say "Simulator online (Qiskit …)".
    - Missions: play Mission 1 to 4 in order. Each one ends with a "Mission complete!" screen, and the ★ counter at the top goes up.
