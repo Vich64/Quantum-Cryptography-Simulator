@@ -128,13 +128,13 @@ Then open http://localhost:5173. Vite forwards `/api` to port 8000.
    npm test
    ```
 2. **In the browser:**
-   - Footer: it should say "Simulator online (Qiskit …)".
+   - Footer: it should end with "Simulated with Qiskit …".
    - Missions: play Mission 1 to 4 in order. Each one ends with a "Mission complete!" screen, and the ★ counter at the top goes up.
      - In Mission 1, the + glasses button always gives 0, while the × button gives a mix of 0s and 1s.
      - In Mission 2, tapping exactly the matching columns gives "Perfect!" and 3 stars.
    - Photon Lab: click **⭐ Easy 8-photon example**, then **Next step** ×2. Photons 1, 4, 5, 7, 8 have matching glasses and their numbers are `00101`.
-   - Photon Lab: set 256 photons with Eve off and press **Send** and **Skip to the key**. You should see 0% mistakes, **Few mistakes: OK to go on**, and identical keys.
-   - Spy Lab: let Eve listen at 100% with 256 photons. You should see roughly 20–30% mistakes and **Too many mistakes! Key thrown away**. **Try 0% → 100%** should draw the purple line following the grey theory line up to about 25%.
+   - Photon Lab: set 256 photons with Eve off and press **Send** and **Skip to the key**. You should see 0% mistakes, **Key kept**, and identical keys.
+   - Spy Lab: let Eve listen at 100% with 256 photons. You should see roughly 20–30% mistakes and **Key thrown away**. **Try 0% → 100%** should draw the purple line following the grey theory line up to about 25%.
    - Spy Lab: press **Clever Eve (40%)** and send 256 photons. The run is usually accepted, yet the warning shows how many key bits Eve knows, the estimate sits near 40%, and the spy map shows only about 1 in 4 of her photons as mistakes.
    - Spy Lab: turn Eve off and set noise to 5%. You should see a few amber "noise" squares and an Eve estimate above 0%.
    - To reset stars, clear the site's data for localhost:8000 in your browser.

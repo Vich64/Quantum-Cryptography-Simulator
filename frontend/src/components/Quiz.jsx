@@ -96,7 +96,7 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
   return (
     <>
       <div>
-        <div className="text-[13px] text-[var(--ink-soft)]">Boss Quiz · score {score} / {QUESTIONS.length}</div>
+        <div className="text-[13px] text-[var(--ink-soft)]">Score: {score} of {QUESTIONS.length}</div>
         <h2>Beat the Boss Quiz</h2>
       </div>
       <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>!</Bubble>
