@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Avatar, Bubble } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
 
@@ -66,21 +65,14 @@ export function RsaStatusTablet({ run, healthError }) {
     </div>
   )
   const eve = run.eve
-  const quantumCracked = Boolean(eve?.quantum?.factored)
-  const cracked = Boolean(eve?.factoring?.factored) || quantumCracked
-  const badge = !eve
-    ? { cls: 'idle', label: 'Eve was off' }
-    : cracked
-      ? { cls: 'bad', label: quantumCracked ? 'Quantum Eve cracked the lock! No alarm' : 'Eve cracked the lock! No alarm' }
-      : { cls: 'good', label: 'Lock held · 0% protocol alarm' }
+  const cracked = Boolean(eve?.factoring?.factored || eve?.quantum?.factored)
+  const badge = !eve ? { cls: 'idle', label: 'Eve was off' } : cracked ? { cls: 'bad', label: 'Lock cracked' } : { cls: 'good', label: 'Lock held' }
 
   return (
     <div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {cell('Lock size', `${run.n_bits}b`)}
+      <div className="grid grid-cols-2 gap-1.5">
+        {cell('Lock size', `${run.n_bits} bits`)}
         {cell('Blocks', run.blocks.length)}
-        {cell('Mistakes', '0%')}
-        {cell('Spy alarm', 'None')}
       </div>
       <div className="mt-2 text-center">
         <span className={`badge ${badge.cls}`}>{badge.label}</span>
@@ -109,15 +101,12 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
 
   return (
     <>
-      <div>
-        <div className="text-[13px] text-[var(--ink-soft)]">Classical RSA Lab · Open padlock &amp; secret key</div>
-        <h2>Lock a classical message</h2>
-      </div>
+      <h2>Lock a classical message</h2>
 
       <div className="pop">
         <Bubble who="bob">
           In RSA, I give everyone an <b>open padlock</b> so they can lock messages for me, and I keep the <b>secret key</b> at home.
-          There is no quantum alarm if Eve copies the locked message!
+          If Eve copies a locked message, nothing tells us.
         </Bubble>
       </div>
 
@@ -260,11 +249,11 @@ const SHOR_OUTCOME = {
 }
 
 /** Quantum Eve: what Shor's algorithm did, try by try. */
-function ShorResult({ run, q, num }) {
+function ShorResult({ run, q }) {
   if (q.too_big) {
     return (
       <div className="note warn text-[13px] break-words">
-        <b>{num}. Quantum Eve (Shor's algorithm):</b> this {q.n_bits}-bit lock needs {q.qubits} qubits in her circuit, more than this
+        <b>Quantum Eve (Shor's algorithm):</b> this {q.n_bits}-bit lock needs {q.qubits} qubits in her circuit, more than this
         simulator handles (up to {q.max_bits}-bit locks). A big enough quantum computer would not have that limit:
         Shor's algorithm only needs time that grows <b>polynomially</b> with the key size, so even 2048-bit RSA would fall.
       </div>
@@ -276,7 +265,7 @@ function ShorResult({ run, q, num }) {
     <div className={`note ${q.factored ? 'bad' : 'warn'} text-[13px] break-words space-y-2`}>
       {q.factored ? (
         <div>
-          <b>{num}. Quantum Eve cracked it with Shor's algorithm!</b> {last.outcome === 'factored'
+          <b>Quantum Eve cracked it with Shor's algorithm.</b> {last.outcome === 'factored'
             ? <>Her {q.qubits}-qubit circuit found that the powers of <span className="bits">a = {last.a}</span> repeat every{' '}
               <span className="bits">r = {last.period}</span> steps, and <span className="bits">gcd(a^(r/2) ± 1, n)</span> gave</>
             : <>{SHOR_OUTCOME[last.outcome]}, giving</>}{' '}
@@ -288,7 +277,7 @@ function ShorResult({ run, q, num }) {
         </div>
       ) : (
         <div>
-          <b>{num}. Quantum Eve didn't find the period this time</b> ({q.attempts.length} tries{ms}). Shor's algorithm is probabilistic: send again and she will usually get it.
+          <b>Quantum Eve didn't find the period this time</b> ({q.attempts.length} tries{ms}). Shor's algorithm is probabilistic: send again and she will usually get it.
         </div>
       )}
       <div className="overflow-x-auto">
@@ -309,9 +298,6 @@ function ShorResult({ run, q, num }) {
           </tbody>
         </table>
       </div>
-      <div>
-        Still <b>no alarm</b>: RSA can't tell a quantum spy from no spy. In BB84 the photons themselves give Eve away.
-      </div>
     </div>
   )
 }
@@ -323,73 +309,62 @@ function EveCorner({ run }) {
       <div className="panel p-4 flex items-center gap-3">
         <Avatar who="eve" size={44} />
         <div className="text-[14px] muted">
-          <b>Eve's Corner:</b> Eve stayed home this round. Turn on her checkboxes on the left to watch her copy, crack, or tamper with the locked numbers.
+          Eve stayed out of it this time. Tick her boxes on the left to let her copy, crack or change the locked numbers.
         </div>
       </div>
     )
   }
 
   const f = eve.factoring
-  // Number only the attacks that are shown, in order.
-  const shown = [eve.intercepted_ciphertext, f?.attempted, eve.quantum?.attempted, eve.tamper].map(Boolean)
-  const num = (i) => shown.slice(0, i + 1).filter(Boolean).length
   const t = eve.tamper
 
   return (
-    <section className="panel p-4 space-y-3" aria-label="Eve's Corner" style={{ borderColor: 'color-mix(in srgb, var(--eve) 35%, transparent)' }}>
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2.5">
-          <Avatar who="eve" size={44} />
-          <div>
-            <h4 className="m-0 text-[16px] font-extrabold text-[var(--ink-strong)]">Eve's Corner</h4>
-            <div className="text-[12px] muted">What the spy saw and tried to do</div>
-          </div>
+    <section className="panel p-4 space-y-3" aria-label="What Eve did" style={{ borderColor: 'color-mix(in srgb, var(--eve) 35%, transparent)' }}>
+      <div className="flex items-center gap-2.5">
+        <Avatar who="eve" size={44} />
+        <div>
+          <h4 className="m-0 text-[16px] font-extrabold text-[var(--ink-strong)]">What Eve did</h4>
+          <div className="text-[13px] muted">RSA can't notice any of it. In BB84, her peeking shows up as mistakes.</div>
         </div>
-        <span className="badge idle">Protocol alarm: None (0% mistakes)</span>
       </div>
 
-      {/* 1. Passive interception */}
       {eve.intercepted_ciphertext && (
         <div className="note warn text-[13px] break-words">
-          <b>{num(0)}. Silent copy:</b> Eve copied all <b>{eve.intercepted_ciphertext.length}</b> locked numbers:{' '}
-          <span className="bits break-all">{eve.intercepted_ciphertext.slice(0, 10).join(', ')}{eve.intercepted_ciphertext.length > 10 ? ', …' : ''}</span>.
-          Because classical numbers can be copied without touching them, <b>Alice and Bob have no idea she listened</b>.
+          <b>She copied all {eve.intercepted_ciphertext.length} locked numbers</b>{' '}
+          (<span className="bits break-all">{eve.intercepted_ciphertext.slice(0, 10).join(', ')}{eve.intercepted_ciphertext.length > 10 ? ', …' : ''}</span>).
+          Copying a number doesn't change it, so Alice and Bob can't tell.
         </div>
       )}
 
-      {/* 2. Bounded factoring */}
       {f?.attempted && (
         <div className={`note ${f.factored ? 'bad' : 'good'} text-[13px] break-words`}
           style={!f.factored ? { background: 'var(--tint)', borderColor: 'var(--good)' } : undefined}>
           {f.factored ? (
             <>
-              <b>{num(1)}. Padlock cracked!</b> Eve split <b className="break-all">n = {fmtInt(run.n)}</b> into{' '}
-              <b className="break-all">{fmtInt(f.recovered_factors[0])} × {fmtInt(f.recovered_factors[1])}</b> in just{' '}
-              <b>{fmtInt(f.steps_used)}</b> {f.steps_used === 1 ? 'try' : 'tries'} ({f.elapsed_ms.toFixed(2)} ms).
-              She rebuilt Bob's secret key <span className="bits break-all">d = {fmtInt(f.recovered_d)}</span>
+              <b>She cracked the padlock.</b> Eve split <b className="whitespace-nowrap">n = {fmtInt(run.n)}</b> into{' '}
+              <b className="whitespace-nowrap">{fmtInt(f.recovered_factors[0])} × {fmtInt(f.recovered_factors[1])}</b> in{' '}
+              {fmtInt(f.steps_used)} {f.steps_used === 1 ? 'try' : 'tries'} ({f.elapsed_ms.toFixed(2)} ms), rebuilt Bob's secret key{' '}
+              <span className="bits whitespace-nowrap">d = {fmtInt(f.recovered_d)}</span>
               {f.recovered_message != null
-                ? <> and read Alice's message: <b className="bits break-all">"{f.recovered_message}"</b>!</>
-                : '. (Turn on "Copy locked numbers" so she also has the message to unlock.)'}
+                ? <> and read <b className="bits break-all">"{f.recovered_message}"</b>.</>
+                : '. She didn\'t copy the message, so there is nothing to read.'}
             </>
           ) : (
             <>
-              <b>{num(1)}. Padlock held!</b> Eve tried <b>{fmtInt(f.steps_used)}</b> divisors in {f.elapsed_ms.toFixed(1)} ms and gave up.
-              Splitting <b className="break-all">n = {fmtInt(run.n)}</b> ({run.n_bits} bits) could take up to <b>{fmtInt(f.worst_case_steps)}</b> tries by trial division.
+              <b>The padlock held.</b> Eve tried {fmtInt(f.steps_used)} divisors in {f.elapsed_ms.toFixed(1)} ms and gave up.
+              Splitting this {run.n_bits}-bit n by trial division could take up to {fmtInt(f.worst_case_steps)} tries.
             </>
           )}
         </div>
       )}
 
-      {/* 3. Quantum Eve: Shor's algorithm */}
-      {eve.quantum?.attempted && <ShorResult run={run} q={eve.quantum} num={num(2)} />}
+      {eve.quantum?.attempted && <ShorResult run={run} q={eve.quantum} />}
 
-      {/* 4. Tampering */}
       {t && (
         <div className="note bad text-[13px] break-words">
-          <b>{num(3)}. Sneaky change (tampering):</b> Eve changed block #{t.block_index + 1} from{' '}
-          <span className="bits break-all">{fmtInt(t.original_c)}</span> to <span className="bits break-all">{fmtInt(t.tampered_c)}</span>.
-          Bob unlocked <span className="bits">{t.bob_got_m}</span> ({t.bob_got_char ? `"${t.bob_got_char}"` : 'junk'}) instead of{' '}
-          <span className="bits">{t.expected_m}</span> — and <b>no spy alarm went off</b>!
+          <b>She changed block {t.block_index + 1}</b> from <span className="bits break-all">{fmtInt(t.original_c)}</span> to{' '}
+          <span className="bits break-all">{fmtInt(t.tampered_c)}</span>. Bob unlocked <span className="bits">{t.bob_got_m}</span>{' '}
+          ({t.bob_got_char ? `"${t.bob_got_char}"` : 'junk'}) instead of <span className="bits">{t.expected_m}</span>, and has no way to know.
         </div>
       )}
     </section>
@@ -397,23 +372,21 @@ function EveCorner({ run }) {
 }
 
 export function RsaScreen({ run }) {
-  const [grownUp, setGrownUp] = useState(false)
-
   if (!run) {
     return (
       <div className="screen-pad space-y-4">
         <h3>How classical RSA works</h3>
         <p className="muted">
-          Press <b>Lock &amp; send</b> (or try <b>Tiny lock</b> vs <b>Big lock</b>) to watch Alice lock a message with Bob's open padlock and see what Eve can do.
+          Press <b>Lock &amp; send</b> to watch Alice lock a message with Bob's open padlock, then see what Eve can do with it.
         </p>
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="panel p-3.5 space-y-1">
-            <div className="font-extrabold text-[var(--ink-strong)] flex items-center gap-1.5"><Icon name="lock" size={18} /> 1. Open padlock</div>
+            <div className="font-extrabold text-[var(--ink-strong)] flex items-center gap-1.5"><Icon name="lock" size={18} /> The open padlock</div>
             <p className="m-0 text-[13px] muted">Bob multiplies two secret primes into a lock number <b>n</b> and shares the open padlock <b>(n, e)</b> with everyone.</p>
           </div>
           <div className="panel p-3.5 space-y-1">
-            <div className="font-extrabold text-[var(--ink-strong)] flex items-center gap-1.5"><Icon name="key" size={18} /> 2. Secret key</div>
-            <p className="m-0 text-[13px] muted">Only Bob knows the secret key <b>d</b> that unlocks the padlock. Eve can copy messages silently, so safety depends on making <b>n</b> hard to split.</p>
+            <div className="font-extrabold text-[var(--ink-strong)] flex items-center gap-1.5"><Icon name="key" size={18} /> The secret key</div>
+            <p className="m-0 text-[13px] muted">Only Bob knows the key <b>d</b> that opens it. Eve can copy messages without anyone noticing, so RSA is only safe while <b>n</b> is hard to split.</p>
           </div>
         </div>
       </div>
@@ -422,45 +395,38 @@ export function RsaScreen({ run }) {
 
   return (
     <div className="screen-pad space-y-4">
-      {/* Header + grown-up words toggle */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h3 className="m-0">Key Setup → Encrypt → Transmit → Decrypt</h3>
-        <button type="button" className="btn-ghost-dark text-[13px]" onClick={() => setGrownUp((g) => !g)} aria-expanded={grownUp}>
-          <Icon name="book" size={15} /> {grownUp ? 'Hide grown-up words' : 'Grown-up words'}
-        </button>
-      </div>
+      <h3 className="m-0">How the message travelled</h3>
 
-      {/* 4-stage pipeline cards (2x2 so large numbers never collide across columns) */}
+      {/* 2x2 so large numbers never collide across columns */}
       <div className="grid sm:grid-cols-2 gap-2.5 text-[13px]">
         <div className="panel p-3 space-y-1 min-w-0">
-          <div className="font-extrabold text-[var(--ink-strong)]">1 · Key Setup (Bob)</div>
+          <div className="font-extrabold text-[var(--ink-strong)]">Bob makes the keys</div>
           <div className="break-words">Open padlock: <span className="bits break-all">({fmtInt(run.n)}, {fmtInt(run.e)})</span></div>
           <div className="break-words">Secret key: <span className="bits break-all">d = {fmtInt(run.d)}</span></div>
           <div className="muted text-[12px] break-words">From primes {fmtInt(run.p)} &amp; {fmtInt(run.q)} ({run.n_bits}-bit lock)</div>
         </div>
 
         <div className="panel p-3 space-y-1 min-w-0">
-          <div className="font-extrabold text-[var(--ink-strong)]">2 · Encrypt (Alice)</div>
+          <div className="font-extrabold text-[var(--ink-strong)]">Alice locks the message</div>
           <div className="break-words">Message: <b className="bits break-all">"{run.message}"</b></div>
-          <div className="muted text-[12px]">{run.blocks.length} number blocks locked with Bob's open padlock.</div>
+          <div className="muted text-[12px]">{run.blocks.length} number blocks, each locked with Bob's open padlock.</div>
         </div>
 
         <div className="panel p-3 space-y-1 min-w-0">
-          <div className="font-extrabold text-[var(--ink-strong)]">3 · Transmit (Wire)</div>
+          <div className="font-extrabold text-[var(--ink-strong)]">On the wire</div>
           <div>
             {run.eve?.tamper
-              ? <span className="text-[var(--bad)] font-bold">1 block altered by Eve!</span>
+              ? <span className="text-[var(--bad)] font-bold">Eve changed one block</span>
               : run.eve?.intercepted_ciphertext
-                ? <span className="text-[var(--eve)] font-bold">Copied silently by Eve</span>
-                : <span className="text-[var(--good)] font-bold">Arrived untouched</span>}
+                ? <span className="text-[var(--eve)] font-bold">Eve copied it</span>
+                : <span className="text-[var(--good)] font-bold">Nobody touched it</span>}
           </div>
-          <div className="muted text-[12px]">Protocol mistakes: <b>0%</b> (no alarm)</div>
         </div>
 
         <div className="panel p-3 space-y-1 min-w-0">
-          <div className="font-extrabold text-[var(--ink-strong)]">4 · Decrypt (Bob)</div>
+          <div className="font-extrabold text-[var(--ink-strong)]">Bob unlocks it</div>
           <div className="break-words">Unlocked: <b className={`bits break-all ${run.round_trip_ok ? 'text-[var(--good)]' : 'text-[var(--bad)]'}`}>"{run.decrypted_message}"</b></div>
-          <div className="muted text-[12px]">{run.round_trip_ok ? 'Exact match!' : 'A block came out scrambled.'}</div>
+          <div className="muted text-[12px]">{run.round_trip_ok ? 'Same as what Alice sent.' : 'One block came out scrambled.'}</div>
         </div>
       </div>
 
@@ -511,14 +477,11 @@ export function RsaScreen({ run }) {
         </div>
       </div>
 
-      {/* Eve's Corner */}
       <EveCorner run={run} />
 
-      {/* Grown-up words */}
-      {grownUp && (
-        <section className="panel p-4 text-[13px] space-y-2 bg-[var(--tint)] break-words" aria-label="Grown-up words">
-          <div className="font-extrabold text-[var(--ink-strong)]">For grown-ups: the RSA math &amp; how it compares to BB84</div>
-          <ul className="m-0 pl-5 space-y-1">
+      <details className="grownups text-[13px] break-words">
+        <summary>For grown-ups: the maths, and how it compares to BB84</summary>
+          <ul className="mt-2 mb-0 pl-5 space-y-1">
             <li>
               <b>Key generation:</b> modulus <span className="bits break-all">n = p × q = {fmtInt(run.p)} × {fmtInt(run.q)} = {fmtInt(run.n)}</span>,
               Euler's totient <span className="bits break-all">φ(n) = (p−1)(q−1) = {fmtInt(run.phi)}</span>,
@@ -546,8 +509,7 @@ export function RsaScreen({ run }) {
               plus log₂n work qubits), so n = 143 needs only 9 qubits.
             </li>
           </ul>
-        </section>
-      )}
+      </details>
     </div>
   )
 }
