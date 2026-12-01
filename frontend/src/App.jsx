@@ -164,7 +164,7 @@ export default function App() {
   // The inspector stays closed until a photon is tapped (photon table, or the Spy Lab's spy map).
   const showInspector = run && selected != null && (tab === 'simulator' || (tab === 'eve' && eveStep === 3))
   const stageTablet = tab === 'rsa'
-    ? <RsaStatusTablet run={rsaRun} health={health} />
+    ? <RsaStatusTablet run={rsaRun} healthError={healthError} />
     : labTab
       ? <StatusTablet run={run} revealed={revealed} healthError={healthError} />
       : null

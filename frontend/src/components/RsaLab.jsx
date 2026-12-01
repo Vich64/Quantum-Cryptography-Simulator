@@ -46,11 +46,11 @@ export function buildRsaBody(s) {
 
 const fmtInt = (n) => (n == null ? '–' : Number(n).toLocaleString())
 
-export function RsaStatusTablet({ run, health }) {
+export function RsaStatusTablet({ run, healthError }) {
   if (!run) {
     return (
       <div className="text-[13px] muted">
-        No message locked yet. {health ? '' : <span className="text-[var(--bad)]">The simulator backend is offline.</span>}
+        No message locked yet. {healthError && <span className="text-[var(--bad)]">The simulator backend is offline.</span>}
       </div>
     )
   }
@@ -102,7 +102,7 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
     <>
       <div>
         <div className="text-[13px] text-[var(--ink-soft)]">Classical RSA Lab · Open padlock &amp; secret key</div>
-        <h2>Lock a <span className="hl">classical</span> message</h2>
+        <h2>Lock a classical message</h2>
       </div>
 
       <div className="pop">
@@ -114,7 +114,7 @@ export function RsaLeft({ settings, setSettings, run, busy, error, onRun }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <button className="pill" disabled={busy || !settings.message} onClick={() => onRun(settings)}>
-          {busy ? 'Locking…' : <>Lock &amp; <span className="hl">send</span></>}
+          {busy ? 'Locking…' : <>Lock &amp; send</>}
         </button>
         <button type="button" className="btn-ghost-dark" disabled={busy} onClick={() => applyPreset('small')}
           title="Tiny lock (p=11, q=13) that Eve cracks in 6 tries">
