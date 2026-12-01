@@ -63,8 +63,10 @@ You need Python 3.10+ and Node.js 18+.
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 ```
+
+`requirements-dev.txt` adds the test tools on top of `requirements.txt`, which is all production needs.
 
 **2. Frontend (first time only):**
 
