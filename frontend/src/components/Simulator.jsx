@@ -159,12 +159,12 @@ export function SimScreen({ run, step, selected, onSelect }) {
             <div><span className="inline-block w-28 muted">Bob's key</span><KeyBits bits={run.bob_key} other={run.alice_key} /></div>
             <div className="muted">
               {run.alice_key.length} numbers long.{' '}
-              {run.keys_match ? 'Both keys are exactly the same!' : 'Red numbers are different: Eve messed up the key.'}
+              {run.keys_match ? 'Both keys are exactly the same.' : 'Red numbers are different: Eve messed up the key.'}
               {run.status === 'accepted' && !run.keys_match && ' Some mistakes slipped past the check (they weren\'t said out loud).'}
             </div>
             {run.status === 'accepted' && run.eve_count > 0 && (
               <div className="note warn text-[13px]">
-                Few mistakes, so Alice and Bob carry on. But Eve's copy matches <b>{run.eve_known_key_bits} of the {run.alice_key.length}</b> key numbers!
+                Few mistakes, so Alice and Bob carry on. But Eve's copy matches <b>{run.eve_known_key_bits} of the {run.alice_key.length}</b> key numbers.
                 Low mistakes means "OK to continue", not "no spy". See the Spy Lab for her spy map.
               </div>
             )}
@@ -213,7 +213,7 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
         <button className="linkbtn text-[14px]" onClick={onOpenSpyLab}>Change in Spy Lab</button>
       </div>
       <div key={step} className="pop"><Bubble who={s.who}>{s.body}</Bubble></div>
-      {eveNote && <Bubble who="eve">I peeked at {run.eve_count} photons with guessed glasses. The <b>red</b> sticks are the ones I bent!</Bubble>}
+      {eveNote && <Bubble who="eve">I peeked at {run.eve_count} photons with guessed glasses. The <b>red</b> sticks are the ones I bent.</Bubble>}
       {step === 5 && run?.status === 'rejected' && <div className="note bad">Too many mistakes this time: a spy or a noisy line, they can't tell which. So Alice and Bob throw this key away and start again.</div>}
       <div className="flex flex-wrap items-center gap-3">
         {!run || step === 0 ? (

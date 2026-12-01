@@ -94,19 +94,19 @@ export function Inspector({ run, index, step, onClose, hint }) {
           {p.eve_read && show && (
             <li>Eve peeks with <b>{sym(p.eve_filter)} glasses</b>.{' '}
               {p.eve_changed
-                ? <span className="text-[var(--bad)]">Wrong guess! She bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color={BAD} />.</span>
+                ? <span className="text-[var(--bad)]">Wrong guess, so she bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color={BAD} />.</span>
                 : <>Lucky guess: the stick stays <Photon filter={p.eve_filter} bit={p.eve_bit} />.</>}</li>
           )}
           {show && (
             <li>Bob looks with <b>{sym(p.bob_filter)} glasses</b> and reads <b className={p.error && step >= 4 ? 'text-[var(--bad)]' : ''}>{p.bob_bit}</b>.{' '}
               {p.same_filter ? 'Same glasses as Alice, so he can be sure.' : 'Different glasses from Alice, so it was only a coin-flip guess.'}
-              {p.noise_flip && <span className="text-[var(--check)]"> Noise on the line flipped his number!</span>}</li>
+              {p.noise_flip && <span className="text-[var(--check)]"> Noise on the line flipped his number.</span>}</li>
           )}
           {step >= 3 && (
-            <li>{p.same_filter ? <b className="text-[var(--good)]">Keep it!</b> : <b className="text-[var(--ink-soft)]">Throw it away.</b>}
+            <li>{p.same_filter ? <b className="text-[var(--good)]">Keep it.</b> : <b className="text-[var(--ink-soft)]">Throw it away.</b>}
               {p.is_check && step >= 4 ? ' They say this number out loud to check for a spy.' : ''}
               {p.in_key && step >= 5 ? ' It becomes part of the secret key.' : ''}
-              {p.error && step >= 4 ? <span className="text-[var(--bad)]"> Bob's number is wrong: a sign of a spy!</span> : ''}</li>
+              {p.error && step >= 4 ? <span className="text-[var(--bad)]"> Bob's number is wrong, a sign of a spy.</span> : ''}</li>
           )}
         </ol>
         {hint && <p className="muted text-[13px] mt-3 mb-0">{hint}</p>}

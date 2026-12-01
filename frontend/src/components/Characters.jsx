@@ -157,7 +157,7 @@ export function Stars({ n = 0, max = 3, size = 16 }) {
 export function Celebrate({ stars, title, children }) {
   return (
     <div className="text-center py-4 pop">
-      <div className="text-[15px] muted font-semibold">Mission complete!</div>
+      <div className="text-[15px] muted font-semibold">Mission complete</div>
       <div className="text-[30px] font-extrabold tracking-tight leading-none text-[var(--ink-strong)] mt-1 mb-3">{title}</div>
       <Stars n={stars} size={38} />
       <div className="text-[16px] mt-3 max-w-md mx-auto">{children}</div>

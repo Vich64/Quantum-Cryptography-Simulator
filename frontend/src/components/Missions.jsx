@@ -119,14 +119,14 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
   if (phase === 'learn') {
     status = 'Learn the glasses'
     left = (<>
-      <Bubble who="alice">Each light stick is a <b>number</b>. Which way it points tells you if it's a 0 or a 1. Look at the cheat sheet, then help Bob read my sticks!</Bubble>
-      <div className="mt-auto pt-2"><button className="pill" onClick={() => setPhase('rounds')}>I'm ready!</button></div>
+      <Bubble who="alice">Each light stick is a <b>number</b>. Which way it points tells you if it's a 0 or a 1. Look at the cheat sheet, then help Bob read my sticks.</Bubble>
+      <div className="mt-auto pt-2"><button className="pill" onClick={() => setPhase('rounds')}>I'm ready</button></div>
     </>)
     screen = (<div className="screen-pad pop"><h3 className="text-center">Cheat sheet: what the sticks mean</h3><CheatSheet /><p className="text-center text-[12px] muted mt-3">+ glasses read the straight sticks. × glasses read the slanted sticks.</p></div>)
   } else if (phase === 'rounds') {
     status = `Stick ${r + 1} of 6, ${score} right`
     left = (<>
-      <Bubble who="bob">Help me read Alice's sticks! Which <b>number</b> is this one? Peek at the cheat sheet if you forget.</Bubble>
+      <Bubble who="bob">Help me read Alice's sticks. Which <b>number</b> is this one? Peek at the cheat sheet if you forget.</Bubble>
       <CheatSheet small />
       <div className="mt-auto pt-2">{ans != null && <button className="pill" onClick={nextRound}>{r === rounds.length - 1 ? <>Next challenge <Icon name="right" size={18} strokeWidth={2.6} /></> : <>Next stick <Icon name="right" size={18} strokeWidth={2.6} /></>}</button>}</div>
     </>)
@@ -143,7 +143,7 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
         </div>
         {ans != null && (
           <p className={`mt-3 font-bold pop ${ans === b ? 'text-[var(--good)]' : 'text-[var(--bad)]'}`}>
-            {ans === b ? 'Yes! ' : 'Oops! '}With {f === '+' ? '+' : '×'} glasses, <Photon filter={f} bit={b} size={18} /> means {b}.
+            {ans === b ? 'Right. ' : 'Not quite. '}With {f === '+' ? '+' : '×'} glasses, <Photon filter={f} bit={b} size={18} /> means {b}.
           </p>
         )}
       </div>
@@ -152,9 +152,9 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
     status = `${tries['+'].length + tries.x.length} looks so far`
     const ready = tries['+'].length >= 2 && tries.x.length >= 3
     left = (<>
-      <Bubble who="bob">Now the tricky part! Alice sent this stick: <Photon filter="+" bit={0} size={18} /> (a <b>0</b>, made with + glasses). Press each button a few times. What happens with the <b>wrong</b> glasses?</Bubble>
+      <Bubble who="bob">Now the tricky part. Alice sent this stick: <Photon filter="+" bit={0} size={18} /> (a <b>0</b>, made with + glasses). Press each button a few times. What happens with the <b>wrong</b> glasses?</Bubble>
       <ErrorLine text={err} />
-      <div className="mt-auto pt-2"><button className="pill" disabled={!ready} onClick={finish}>{ready ? <>I get it!</> : 'Try both glasses…'}</button></div>
+      <div className="mt-auto pt-2"><button className="pill" disabled={!ready} onClick={finish}>{ready ? <>I get it</> : 'Try both glasses…'}</button></div>
     </>)
     screen = (
       <div className="screen-pad">
@@ -169,7 +169,7 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
                 {tries[g].map((v, i) => <span key={i} className={`pop inline-flex w-7 h-7 rounded-full items-center justify-center font-bold text-white ${v === 0 ? 'bg-[var(--good)]' : 'bg-[var(--bad)]'}`}>{v}</span>)}
               </div>
               <div className="text-[12px] mt-1 font-semibold">
-                {tries[g].length >= 2 && (g === '+' ? 'Always 0. The right glasses never lie!' : tries[g].includes(1) && tries[g].includes(0) ? 'Sometimes 0, sometimes 1: a coin flip!' : 'Keep pressing…')}
+                {tries[g].length >= 2 && (g === '+' ? 'Always 0: the right glasses never lie.' : tries[g].includes(1) && tries[g].includes(0) ? 'Sometimes 0, sometimes 1: a coin flip.' : 'Keep pressing…')}
               </div>
             </div>
           ))}
@@ -178,12 +178,12 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
       </div>
     )
   } else {
-    status = 'Done!'
+    status = 'Done'
     left = (<>
-      <Bubble who="alice">Great job! You read {score} of 6 sticks right. Now you know the big secret of BB84.</Bubble>
+      <Bubble who="alice">Nice work. You read {score} of 6 sticks right. Now you know the big secret of BB84.</Bubble>
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center"><DoneButtons onNext={onNext} onReplay={onReplay} /></div>
     </>)
-    screen = (<div className="screen-pad"><Celebrate stars={stars} title="Light stick reader">The <b>right glasses</b> always give the right number. The <b>wrong glasses</b> give a coin flip. Remember this: it's how Bob builds a key and how Eve gets caught!</Celebrate></div>)
+    screen = (<div className="screen-pad"><Celebrate stars={stars} title="Light stick reader">The <b>right glasses</b> always give the right number. The <b>wrong glasses</b> give a coin flip. Remember this: it's how Bob builds a key and how Eve gets caught.</Celebrate></div>)
   }
   return <Stage left={<>{head}{left}</>} screen={screen} tablet={tablet(status)} />
 }
@@ -253,9 +253,9 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
   if (phase === 'intro') {
     status = 'Get ready'
     left = (<>
-      <Bubble who="alice">I'm sending you <b>8 photons</b>. For each one I picked a random number and random glasses, and I'm keeping my glasses <b>secret</b> for now!</Bubble>
-      <Bubble who="bob">I'll pick my glasses at random too. <b>You choose for me!</b></Bubble>
-      <div className="mt-auto pt-2"><button className="pill" onClick={() => setPhase('pick')}>Let's go!</button></div>
+      <Bubble who="alice">I'm sending you <b>8 photons</b>. For each one I picked a random number and random glasses, and I'm keeping my glasses <b>secret</b> for now.</Bubble>
+      <Bubble who="bob">I'll pick my glasses at random too. <b>You choose for me.</b></Bubble>
+      <div className="mt-auto pt-2"><button className="pill" onClick={() => setPhase('pick')}>Let's go</button></div>
     </>)
     screen = (<div className="screen-pad text-center pop">
       <div className="flex items-center gap-3 mt-6 px-4"><Avatar who="alice" size={64} /><div className="channel"><span className="fly" /></div><Avatar who="bob" size={64} /></div>
@@ -266,7 +266,7 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
     const i = picks.length
     status = `Picked ${i} of ${N2}`
     left = (<>
-      <Bubble who="bob">{i < N2 ? <>Photon <b>{i + 1}</b> is here! Which glasses should I wear? There's no wrong answer: just pick one.</> : <>All 8 picked! Let's <b>look</b> at the photons.</>}</Bubble>
+      <Bubble who="bob">{i < N2 ? <>Photon <b>{i + 1}</b> is here. Which glasses should I wear? There's no wrong answer: just pick one.</> : <>All 8 picked. Let's <b>look</b> at the photons.</>}</Bubble>
       <ErrorLine text={err} />
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center">
         {i === N2 && <button className="pill" disabled={busy} onClick={send}>{busy ? 'Looking…' : <>Look at the photons</>}</button>}
@@ -281,7 +281,7 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
         <div className="flex justify-center gap-4">
           {['+', 'x'].map((f) => <button key={f} className="big-choice" onClick={() => pick(f)}><Glasses filter={f} size={60} /></button>)}
         </div>
-      </>) : <p className="mt-10 text-[15px] font-bold text-[var(--ink-strong)] pop">Ready! Press “Look at the photons”.</p>}
+      </>) : <p className="mt-10 text-[15px] font-bold text-[var(--ink-strong)] pop">Ready. Press “Look at the photons”.</p>}
       <div className="flex justify-center gap-1.5 mt-5 flex-wrap">
         {Array.from({ length: N2 }, (_, k) => (
           <div key={k} className={`slot ${k === i ? 'cur' : ''} ${k < i ? 'filled' : ''}`}>
@@ -293,17 +293,17 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
   } else if (phase === 'read') {
     status = 'Bob wrote down 8 numbers'
     left = (<>
-      <Bubble who="bob">I looked at every photon and wrote down a number. But some of them are just <b>coin-flip guesses</b>, from when I wore the wrong glasses. Which ones? I can't tell yet!</Bubble>
+      <Bubble who="bob">I looked at every photon and wrote down a number. But some of them are just <b>coin-flip guesses</b>, from when I wore the wrong glasses. Which ones? I can't tell yet.</Bubble>
       <div className="mt-auto pt-2"><button className="pill" onClick={() => setPhase('compare')}>Call Alice <Icon name="right" size={18} strokeWidth={2.6} /></button></div>
     </>)
     screen = <div className="screen-pad pop"><h3 className="text-center">What Bob saw</h3>{table}</div>
   } else if (phase === 'compare') {
-    status = checked ? `${mistakes === 0 ? 'Perfect!' : `${mistakes} mistake${mistakes > 1 ? 's' : ''}`}` : `${tapped.size} tapped`
+    status = checked ? `${mistakes === 0 ? 'Perfect' : `${mistakes} mistake${mistakes > 1 ? 's' : ''}`}` : `${tapped.size} tapped`
     left = (<>
-      <Bubble who="alice">I'll tell Bob which <b>glasses</b> I used, out loud. That's safe: glasses don't give away the numbers!</Bubble>
+      <Bubble who="alice">I'll tell Bob which <b>glasses</b> I used, out loud. That's safe: glasses don't give away the numbers.</Bubble>
       <div className={`note ${checked && mistakes === 0 ? 'good' : 'info'}`}>
         {checked
-          ? mistakes === 0 ? <><Icon name="sparkle" size={18} className="text-[var(--check)]" /> Perfect! You found every match.</> : <><b className="text-[var(--good)]">Green</b> = right. <b className="text-[var(--check)]">Orange</b> = a match you missed. <b className="text-[var(--bad)]">Red</b> = the glasses were different.</>
+          ? mistakes === 0 ? <><Icon name="sparkle" size={18} className="text-[var(--check)]" /> Perfect, you found every match.</> : <><b className="text-[var(--good)]">Green</b> = right. <b className="text-[var(--check)]">Orange</b> = a match you missed. <b className="text-[var(--bad)]">Red</b> = the glasses were different.</>
           : <><b>Your job:</b> tap every photon where Alice and Bob wore the <b>same</b> glasses.</>}
       </div>
       <div className="mt-auto pt-2">
@@ -315,11 +315,11 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
     screen = <div className="screen-pad"><h3 className="text-center">Tap the photons with matching glasses</h3>{table}</div>
   } else {
     const done = phase === 'done'
-    status = done ? 'Done!' : `${key.length} key numbers`
+    status = done ? 'Done' : `${key.length} key numbers`
     left = (<>
       {key.length > 0
-        ? <Bubble who="alice">We keep only the photons with <b>matching glasses</b>, because Bob read those perfectly. Look: my numbers are the same as Bob's! We never said the numbers out loud, so nobody else knows our key.</Bubble>
-        : <Bubble who="bob">Oh no, our glasses never matched this time! That's very rare. Let's play again.</Bubble>}
+        ? <Bubble who="alice">We keep only the photons with <b>matching glasses</b>, because Bob read those perfectly. Look: my numbers are the same as Bob's. We never said the numbers out loud, so nobody else knows our key.</Bubble>
+        : <Bubble who="bob">Oh no, our glasses never matched this time. That's very rare. Let's play again.</Bubble>}
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center">
         {!done && key.length > 0 && <button className="pill" onClick={finish}>Finish mission</button>}
         {(done || key.length === 0) && <DoneButtons onNext={done ? onNext : null} onReplay={onReplay} />}
@@ -387,7 +387,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
   const status = phase === 'done' ? 'Done' : `Case ${round + 1} of ${CASES}, ${right} solved`
   if (phase === 'send') {
     left = (<>
-      <Bubble who="bob">Detective, we need you! Alice will send me <b>{N3} photons</b>. Maybe Eve is hiding in the middle, maybe not. You'll find out from the <b>mistakes</b>.</Bubble>
+      <Bubble who="bob">Detective, we need your help. Alice will send me <b>{N3} photons</b>. Maybe Eve is hiding in the middle, maybe not. You'll find out from the <b>mistakes</b>.</Bubble>
       {rule}
       <ErrorLine text={err} />
       <div className="mt-auto pt-2"><button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send photons</>}</button></div>
@@ -407,18 +407,18 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
       {phase === 'compare' && !shown && <Bubble who="alice">Bob and I kept <b>{run.kept_count}</b> photons with matching glasses. Now we read <b>{checks.length}</b> of our numbers out loud to compare them.</Bubble>}
       {phase === 'compare' && shown && <Bubble who="bob">We found <b>{wrong}</b> different number{wrong === 1 ? '' : 's'} out of {checks.length}. Detective, what do you think?</Bubble>}
       {phase === 'reveal' && (evePresent
-        ? <Bubble who="eve">{spyEvidence ? <>Argh, you caught me! My wrong guesses <b>bent the sticks</b>, and that made mistakes.</> : <>Hehe, I was here, but I got <b>lucky</b>: none of my mistakes were checked! With more photons I'd be caught.</>}</Bubble>
-        : <Bubble who="bob">No spy this time! Every checked number matched, so our key is <b>safe to use</b>.</Bubble>)}
+        ? <Bubble who="eve">{spyEvidence ? <>Argh, you caught me! My wrong guesses <b>bent the sticks</b>, and that made mistakes.</> : <>Hehe, I was here, but I got <b>lucky</b>: none of my mistakes were checked. With more photons I'd be caught.</>}</Bubble>
+        : <Bubble who="bob">No spy this time. Every checked number matched, so our key is <b>safe to use</b>.</Bubble>)}
       {rule}
       {phase === 'reveal' && (
         <div className={`note pop font-bold ${answer === spyEvidence ? 'good' : 'bad'}`}>
-          {answer === spyEvidence ? <><Icon name="check" size={18} /> Good detective work!</> : <><Icon name="x" size={18} /> Not quite: {wrongPct}% different means {spyEvidence ? 'a spy was there' : 'no sign of a spy'}.</>}
+          {answer === spyEvidence ? <><Icon name="check" size={18} /> Good detective work.</> : <><Icon name="x" size={18} /> Not quite: {wrongPct}% different means {spyEvidence ? 'a spy was there' : 'no sign of a spy'}.</>}
         </div>
       )}
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center">
         {phase === 'compare' && !shown && <button className="pill" onClick={() => setShown(true)}>Compare out loud</button>}
         {phase === 'compare' && shown && (<>
-          <button className="pill" onClick={() => decide(true)}>A spy was here!</button>
+          <button className="pill" onClick={() => decide(true)}>A spy was here</button>
           <button className="btn-ghost-dark" onClick={() => decide(false)}>No spy</button>
         </>)}
         {phase === 'reveal' && <button className="pill" onClick={next}>{round === CASES - 1 ? <>See my stars</> : <>Next case <Icon name="right" size={18} strokeWidth={2.6} /></>}</button>}
@@ -448,7 +448,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
           )}
           {phase === 'reveal' && (
             <div className="flex items-center justify-center gap-2 mt-4 pop">
-              {evePresent ? <><Avatar who="eve" size={52} /><span className="font-bold text-[var(--eve)]">Eve was here!</span></> : <span className="font-bold text-[var(--good)]">Nobody was behind the tree.</span>}
+              {evePresent ? <><Avatar who="eve" size={52} /><span className="font-bold text-[var(--eve)]">Eve was here.</span></> : <span className="font-bold text-[var(--good)]">Nobody was behind the tree.</span>}
             </div>
           )}
         </div>
@@ -506,12 +506,12 @@ function Mission4({ head, tablet, onDone, onNext, onReplay }) {
       setRun(r); setPhase('write')
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
-  const status = { make: 'Make a long key', write: 'Write a word', lock: 'Lock it', eve: 'Eve grabs it', unlock: 'Bob unlocks it', done: 'Done!' }[phase]
+  const status = { make: 'Make a long key', write: 'Write a word', lock: 'Lock it', eve: 'Eve grabs it', unlock: 'Bob unlocks it', done: 'Done' }[phase]
 
   let left, screen
   if (phase === 'make') {
     left = (<>
-      <Bubble who="alice">To lock a message I need a <b>long</b> key: <b>8 numbers for every letter</b>! Let's send 128 photons, the same way you did in Mission 2.</Bubble>
+      <Bubble who="alice">To lock a message I need a <b>long</b> key: <b>8 numbers for every letter</b>. Let's send 128 photons, the same way you did in Mission 2.</Bubble>
       <ErrorLine text={err} />
       <div className="mt-auto pt-2"><button className="pill" disabled={busy} onClick={make}>{busy ? 'Sending…' : <>Make a long key</>}</button></div>
     </>)
@@ -522,12 +522,12 @@ function Mission4({ head, tablet, onDone, onNext, onReplay }) {
   } else if (phase === 'write') {
     const tooLong = m.need > m.keyBits || word.length > cap
     left = (<>
-      <Bubble who="bob">We have a key with <b>{m.keyBits} numbers</b>. That's enough for <b>{cap} letters</b>. Type a secret word for Alice to send me!</Bubble>
+      <Bubble who="bob">We have a key with <b>{m.keyBits} numbers</b>. That's enough for <b>{cap} letters</b>. Type a secret word for Alice to send me.</Bubble>
       <label className="text-[13px]">Secret word (up to {cap} letters)
         <input className="field w-full mt-1 text-[20px] tracking-widest uppercase" maxLength={cap} value={word}
           onChange={(e) => setWord(e.target.value.replace(/[^a-zA-Z0-9 !?]/g, '').toUpperCase())} />
       </label>
-      <div className="mt-auto pt-2"><button className="pill" disabled={!word.trim() || tooLong} onClick={() => setPhase('lock')}>Lock it!</button></div>
+      <div className="mt-auto pt-2"><button className="pill" disabled={!word.trim() || tooLong} onClick={() => setPhase('lock')}>Lock it</button></div>
     </>)
     screen = (<div className="screen-pad">
       <div className="text-center mb-3"><div className="text-[12px] muted mb-1">Your key (first numbers)</div><span className="keybox text-[14px] tracking-[2px]">{run.alice_key.slice(0, 24).join('')}…</span></div>
@@ -538,12 +538,12 @@ function Mission4({ head, tablet, onDone, onNext, onReplay }) {
     const rows = { lock: ['code', 'key', 'locked'], eve: ['code', 'key', 'locked'], unlock: ['locked', 'bobkey', 'back'], done: ['locked', 'bobkey', 'back'] }[phase]
     const garbled = toBytes(m.locked).map(printable).join('')
     left = (<>
-      {phase === 'lock' && <Bubble who="alice">Here's the trick: where the key has a <b>1</b>, I <b>flip</b> the number (0 becomes 1, 1 becomes 0). Where the key has a <b>0</b>, I leave it. The blue numbers got flipped!</Bubble>}
-      {phase === 'eve' && <Bubble who="eve">I grabbed the locked message! It says… <b>“{garbled}”</b>?! Without the key it's just <b>nonsense</b>. No fair!</Bubble>}
-      {(phase === 'unlock' || phase === 'done') && <Bubble who="bob">I flip the same places with <b>my</b> key and… I can read it: <b>“{m.bobText}”</b>! Flipping twice brings the message back.</Bubble>}
+      {phase === 'lock' && <Bubble who="alice">Here's the trick: where the key has a <b>1</b>, I <b>flip</b> the number (0 becomes 1, 1 becomes 0). Where the key has a <b>0</b>, I leave it. The blue numbers got flipped.</Bubble>}
+      {phase === 'eve' && <Bubble who="eve">I grabbed the locked message. It says… <b>“{garbled}”</b>?! Without the key it's just <b>nonsense</b>. No fair!</Bubble>}
+      {(phase === 'unlock' || phase === 'done') && <Bubble who="bob">I flip the same places with <b>my</b> key and… I can read it: <b>“{m.bobText}”</b>. Flipping twice brings the message back.</Bubble>}
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center">
         {phase === 'lock' && <button className="pill" onClick={() => setPhase('eve')}>Send it to Bob</button>}
-        {phase === 'eve' && <button className="pill" onClick={() => setPhase('unlock')}>Bob, unlock it!</button>}
+        {phase === 'eve' && <button className="pill" onClick={() => setPhase('unlock')}>Bob, unlock it</button>}
         {phase === 'unlock' && <button className="pill" onClick={() => { onDone(3); setPhase('done') }}>Finish mission</button>}
         {phase === 'done' && <DoneButtons onNext={onNext} onReplay={onReplay} nextLabel={<>Take the Boss Quiz <Icon name="right" size={18} strokeWidth={2.6} /></>} />}
       </div>
