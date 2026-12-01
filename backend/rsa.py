@@ -18,6 +18,9 @@ Eve:
                If she succeeds she rebuilds d and reads the message.
   - tamper:    she changes one ciphertext block (c -> (c + 1) mod n). Bob unlocks junk for that
                block, and again nothing raises an alarm.
+  - shor:      quantum Eve runs Shor's algorithm (shor.py, a real Qiskit simulation) to factor n.
+               Only small locks (n < 256) can be simulated; a large quantum computer would not have
+               that limit. Still no alarm: RSA cannot notice a quantum attacker either.
 """
 
 from __future__ import annotations
@@ -26,6 +29,8 @@ import math
 import random
 import secrets
 import time
+
+import shor
 
 MIN_PRIME_BITS, MAX_PRIME_BITS = 4, 32
 MAX_PRIME_VALUE = 2**32  # largest p or q accepted from the user
@@ -181,6 +186,7 @@ def run_rsa(
     eve_factor: bool = False,
     max_steps: int = DEFAULT_MAX_STEPS,
     tamper_block: int | None = None,
+    eve_shor: bool = False,
 ) -> dict:
     """Run one RSA exchange: Bob makes keys, Alice locks the message, Eve may attack, Bob unlocks.
 
@@ -238,25 +244,26 @@ def run_rsa(
         for i, m in enumerate(blocks)
     ]
 
-    eve_active = eve_intercept or eve_factor or tamper_block is not None
+    def crack(attack: dict) -> dict:
+        """With p and q in hand, Eve rebuilds d; she can read the message only if she also copied it."""
+        if attack["factored"]:
+            fp, fq = attack["recovered_factors"]
+            eve_d = pow(e, -1, (fp - 1) * (fq - 1))
+            attack["recovered_d"] = eve_d
+            if eve_intercept:
+                attack["recovered_message"] = blocks_to_message([decrypt_block(c, eve_d, n) for c in ciphertext])
+        return attack
+
+    eve_active = eve_intercept or eve_factor or eve_shor or tamper_block is not None
     eve = None
     if eve_active:
-        factoring = {"attempted": False}
-        if eve_factor:
-            factoring = factor_attempt(n, max_steps)
-            if factoring["factored"]:
-                fp, fq = factoring["recovered_factors"]
-                eve_d = pow(e, -1, (fp - 1) * (fq - 1))
-                factoring["recovered_d"] = eve_d
-                # She can only read the message if she also copied the ciphertext.
-                if eve_intercept:
-                    factoring["recovered_message"] = blocks_to_message([decrypt_block(c, eve_d, n) for c in ciphertext])
         eve = {
             "intercepted_ciphertext": list(ciphertext) if eve_intercept else None,
             # RSA itself has no way to notice a copy: nothing is disturbed.
             "detected_by_protocol": False,
             "protocol_error_rate": 0.0,
-            "factoring": factoring,
+            "factoring": crack(factor_attempt(n, max_steps)) if eve_factor else {"attempted": False},
+            "quantum": crack(shor.shor_factor(n, seed=seed)) if eve_shor else {"attempted": False},
             "tamper": (
                 {
                     "block_index": tamper_block,
