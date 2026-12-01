@@ -11,7 +11,7 @@ const GRID = '#E3E8F4'
 const asPct = (v) => `${Math.round(v * 100)}%`
 
 /* ---------- The 4 steps ---------- */
-export const SPY_STEPS = [
+const SPY_STEPS = [
   { id: 1, short: 'Set up', title: 'How does Eve get caught?' },
   { id: 2, short: 'Verdict', title: 'Did Alice and Bob spot her?' },
   { id: 3, short: 'Spy map', title: 'Where was Eve?' },
@@ -48,7 +48,7 @@ function StepNav({ step, setStep: go }) {
     <div className="flex flex-wrap items-center gap-3">
       {next
         ? <button className="pill" onClick={() => go(step + 1)}>Next: {next.short} <Icon name="right" size={18} strokeWidth={2.6} /></button>
-        : <button className="pill" onClick={() => go(1)}>Try new <span className="hl">settings</span></button>}
+        : <button className="pill" onClick={() => go(1)}>Try new settings</button>}
       <button className="btn-ghost-dark" onClick={() => go(step - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>
     </div>
   )
@@ -351,7 +351,7 @@ function Sweep({ sweep, sweepBusy, onSweep }) {
     <div>
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h3>The more Eve peeks, the more mistakes</h3>
-        <button className="btn-cyan" disabled={sweepBusy} onClick={onSweep}>{sweepBusy ? 'Running…' : sweep ? 'Run again' : 'Try 0% → 100%'}</button>
+        <button className="btn-dark" disabled={sweepBusy} onClick={onSweep}>{sweepBusy ? 'Running…' : sweep ? 'Run again' : 'Try 0% → 100%'}</button>
       </div>
       {sweep ? (
         <ResponsiveContainer width="100%" height={220}>
@@ -470,7 +470,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
           </label>
           {error && <div className="note bad" role="alert">{error}</div>}
           <div className="flex flex-wrap items-center gap-3">
-            <button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send <span className="hl">photons</span></>}</button>
+            <button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send photons</>}</button>
             {run && <button className="btn-ghost-dark" onClick={() => setStep(2)}>See last result <Icon name="right" size={18} strokeWidth={2.6} /></button>}
           </div>
         </>

@@ -11,7 +11,7 @@ export const STATUS = {
   too_short: { label: 'Too few numbers to check', cls: 'idle' },
 }
 
-export const STEPS = [
+const STEPS = [
   { title: 'Get ready', who: 'alice', body: <>Pick how many photons I should send, then press <b>Start</b>. New here? Try the <b>easy 8-photon example</b> first.</> },
   { title: 'Step 1 · Alice sends', who: 'alice', body: <>For every photon I pick a random <b>number</b> (0 or 1) and random <b>glasses</b> (+ or ×). Then I send a light stick pointing the matching way.</> },
   { title: 'Step 2 · Bob reads', who: 'bob', body: <>I don't know Alice's glasses, so I pick my own at random. <b>Same glasses</b> as Alice: I read the right number. <b>Different glasses</b>: I just guess, like flipping a coin.</> },
@@ -38,7 +38,7 @@ export function ErrorMeter({ value, label }) {
   )
 }
 
-export function KeyBits({ bits, other }) {
+function KeyBits({ bits, other }) {
   return (
     <span className="bits break-all">
       {bits.map((b, i) => (
@@ -171,7 +171,7 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
     <>
       <div>
         <div className="text-[13px] text-[var(--ink-soft)]">Photon Lab · {s.title}{run && step > 0 ? ` · ${run.n_photons} photons` : ''}</div>
-        <h2>Make a <span className="hl">secret key</span></h2>
+        <h2>Make a secret key</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2" aria-label="Spy settings shared with the Spy Lab">
         {settings.eveOn
@@ -185,11 +185,11 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
       {step === 5 && run?.status === 'rejected' && <div className="note bad">Too many mistakes this time: a spy or a noisy line, they can't tell which. So Alice and Bob throw this key away and start again.</div>}
       <div className="flex flex-wrap items-center gap-3">
         {!run || step === 0 ? (
-          <button className="pill" disabled={busy} onClick={() => onRun({ jumpTo: 1 })}>{busy ? 'Sending…' : <>Start <span className="hl">sending</span></>}</button>
+          <button className="pill" disabled={busy} onClick={() => onRun({ jumpTo: 1 })}>{busy ? 'Sending…' : <>Start sending</>}</button>
         ) : step < 5 ? (
           <button className="pill" onClick={() => setStep(step + 1)}>Next step <Icon name="right" size={18} strokeWidth={2.6} /></button>
         ) : (
-          <button className="pill" disabled={busy} onClick={() => onRun({ jumpTo: 1 })}>{busy ? 'Sending…' : <>Send <span className="hl">again</span></>}</button>
+          <button className="pill" disabled={busy} onClick={() => onRun({ jumpTo: 1 })}>{busy ? 'Sending…' : <>Send again</>}</button>
         )}
         {run && step > 1 && <button className="btn-ghost-dark" onClick={() => setStep(step - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>}
         {run && step > 0 && step < 5 && <button className="btn-ghost-dark" onClick={() => setStep(5)}>Skip to the key</button>}

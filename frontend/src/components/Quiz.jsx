@@ -2,7 +2,7 @@ import { Icon } from './Icons.jsx'
 import { Bubble, Celebrate } from './Characters.jsx'
 import { quizStars } from '../rules.js'
 
-export const QUESTIONS = [
+const QUESTIONS = [
   {
     q: 'Why does Eve make mistakes appear?',
     options: ['When she guesses the wrong glasses, she bends the light stick', 'Photons get tired when someone looks at them', 'She copies the photons perfectly', "Bob's computer sees her name"],
@@ -69,7 +69,7 @@ export function QuizScreen({ quiz, setQuiz }) {
           return (
             <button key={i} disabled={picked != null} onClick={() => setQuiz({ ...quiz, answers: { ...answers, [index]: i } })}
               className={`big-choice block w-full text-left text-[16px] font-semibold ${state}`}>
-              <b className="text-[var(--primary)] mr-2">{'ABCD'[i]}</b>{o}
+              <b className="text-[var(--ink-strong)] mr-2">{'ABCD'[i]}</b>{o}
             </button>
           )
         })}
@@ -95,7 +95,7 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
     <>
       <div>
         <div className="text-[13px] text-[var(--ink-soft)]">Boss Quiz · score {score} / {QUESTIONS.length}</div>
-        <h2>Beat the <span className="hl">Boss Quiz</span></h2>
+        <h2>Beat the Boss Quiz</h2>
       </div>
       <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>!</Bubble>
       <div className="flex gap-1.5" aria-label="Progress">
@@ -106,12 +106,12 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
       <div className="flex flex-wrap items-center gap-3">
         {done ? (
           <>
-            <button className="pill" onClick={onLab}>Go to the <span className="hl">Lab</span> <Icon name="right" size={18} strokeWidth={2.6} /></button>
+            <button className="pill" onClick={onLab}>Go to the Lab <Icon name="right" size={18} strokeWidth={2.6} /></button>
             <button className="btn-ghost-dark" onClick={() => setQuiz({ index: 0, answers: {} })}>Play again</button>
           </>
         ) : (
           <button className="pill" disabled={answers[index] == null} onClick={next}>
-            {index === QUESTIONS.length - 1 ? <>See my <span className="hl">stars</span></> : <>Next <span className="hl">question</span> <Icon name="right" size={18} strokeWidth={2.6} /></>}
+            {index === QUESTIONS.length - 1 ? <>See my stars</> : <>Next question <Icon name="right" size={18} strokeWidth={2.6} /></>}
           </button>
         )}
       </div>

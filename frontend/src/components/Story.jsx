@@ -141,7 +141,7 @@ function Scene({ page }) {
           </table>
           <h3>Old lock vs quantum lock</h3>
           <table className="w-full border-collapse">
-            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--cyan)]">Quantum (BB84)</th></tr></thead>
+            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--plus)]">Quantum (BB84)</th></tr></thead>
             <tbody>
               {[
                 ['Safe because…', 'a maths puzzle is hard', 'the laws of physics'],
@@ -179,8 +179,8 @@ export function StoryLeft({ page, setPage, onStart }) {
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
         {last
-          ? <button className="pill" onClick={onStart}>Start <span className="hl">Mission 1</span>!</button>
-          : <button className="pill" onClick={() => setPage(page + 1)}>Next <span className="hl">page</span> <Icon name="right" size={18} strokeWidth={2.6} /></button>}
+          ? <button className="pill" onClick={onStart}>Start Mission 1!</button>
+          : <button className="pill" onClick={() => setPage(page + 1)}>Next page <Icon name="right" size={18} strokeWidth={2.6} /></button>}
         {page > 0 && <button className="btn-ghost-dark" onClick={() => setPage(page - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>}
         {!last && <button className="btn-ghost-dark" onClick={onStart}>Skip to the game</button>}
       </div>
