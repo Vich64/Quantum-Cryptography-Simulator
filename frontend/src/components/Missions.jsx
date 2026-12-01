@@ -4,6 +4,7 @@ import { measureOnce, runBB84 } from '../api.js'
 import { byteHex, lockMessage, toBytes } from '../otp.js'
 import { Avatar, Bubble, Celebrate, Glasses, GlassTag, Mystery, Stars } from './Characters.jsx'
 import { Stage } from './Chrome.jsx'
+import { ErrorMeter } from './Simulator.jsx'
 import { Photon } from './Photon.jsx'
 import { mission1Stars, mission2Stars } from '../rules.js'
 
@@ -354,7 +355,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
   const evePresent = plan[round]
   const checks = run ? run.photons.filter((p) => p.is_check) : []
   const wrong = checks.filter((p) => p.error).length
-  const spyEvidence = run ? run.estimated_qber > 0.11 : false
+  const spyEvidence = run?.status === 'rejected' // the server applies the spy line
 
   const send = async () => {
     setBusy(true); setErr(null)
@@ -399,7 +400,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
       <p className="text-[13px] mt-8">Is Eve hiding behind the tree? You can't see her. You can only look at the numbers.</p>
     </div>)
   } else {
-    const pct = run ? Math.round((run.estimated_qber || 0) * 100) : 0
+    const wrongPct = run ? Math.round((run.estimated_qber || 0) * 100) : 0
     left = (<>
       {phase === 'compare' && !shown && <Bubble who="alice">Bob and I kept <b>{run.kept_count}</b> photons with matching glasses. Now we read <b>{checks.length}</b> of our numbers out loud to compare them.</Bubble>}
       {phase === 'compare' && shown && <Bubble who="bob">We found <b>{wrong}</b> different number{wrong === 1 ? '' : 's'} out of {checks.length}. Detective, what do you think?</Bubble>}
@@ -409,7 +410,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
       {rule}
       {phase === 'reveal' && (
         <div className={`note pop font-bold ${answer === spyEvidence ? 'good' : 'bad'}`}>
-          {answer === spyEvidence ? <><Icon name="check" size={18} /> Good detective work!</> : <><Icon name="x" size={18} /> Not quite: {pct}% different means {spyEvidence ? 'a spy was there' : 'no sign of a spy'}.</>}
+          {answer === spyEvidence ? <><Icon name="check" size={18} /> Good detective work!</> : <><Icon name="x" size={18} /> Not quite: {wrongPct}% different means {spyEvidence ? 'a spy was there' : 'no sign of a spy'}.</>}
         </div>
       )}
       <div className="mt-auto pt-2 flex flex-wrap gap-3 items-center">
@@ -440,9 +441,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
           </div>
           {shown && (
             <div className="max-w-sm mx-auto mt-4 pop">
-              <div className="flex justify-between text-[12px] mb-1"><span>Different: <b>{wrong} of {checks.length}</b></span><b style={{ color: spyEvidence ? 'var(--bad)' : 'var(--good)' }}>{pct}%</b></div>
-              <div className="meter"><i style={{ width: `${Math.min(pct / 50, 1) * 100}%`, background: spyEvidence ? 'var(--bad)' : 'var(--good)' }} /><span className="limit" style={{ left: '22%' }} /></div>
-              <div className="flex justify-between text-[10px] muted mt-0.5"><span>0</span><span style={{ marginLeft: '8%' }}>spy line (1 in 10)</span><span>half</span></div>
+              <ErrorMeter value={run.estimated_qber} label={`Different: ${wrong} of ${checks.length}`} limitText="spy line (1 in 10)" />
             </div>
           )}
           {phase === 'reveal' && (

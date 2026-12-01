@@ -152,3 +152,9 @@ def test_api_noise_and_sweep():
     assert client.post("/api/run", json={"n_photons": 64, "noise_percent": 60}).status_code == 422
     s = client.get("/api/sweep", params={"n_photons": 100, "noise_percent": 5, "seed": 1}).json()
     assert abs(s["points"][0]["theory"] - 0.05) < 1e-9
+
+
+def test_frontend_spy_line_matches_backend():
+    # The browser needs the limit before any run (Spy Lab preview, meters), so it keeps a copy in rules.js.
+    rules = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "rules.js").read_text(encoding="utf-8")
+    assert f"export const QBER_LIMIT = {bb84.QBER_LIMIT}\n" in rules.replace("\r\n", "\n")
