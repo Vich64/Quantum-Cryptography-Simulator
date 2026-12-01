@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getCircuit } from '../api.js'
+import { BAD } from '../colors.js'
 import { Icon } from './Icons.jsx'
 import { GlowPhoton, Photon, sym } from './Photon.jsx'
 import { STATUS, pct } from './Simulator.jsx'
@@ -12,7 +13,7 @@ const AREAS = [
 ]
 
 /** One compact row: Home / Learn / Lab, plus the stars. The path or lab tabs sit under it, not inside it. */
-export function TopBar({ area, onArea, totalStars }) {
+export function TopBar({ area, onArea, totalStars, maxStars }) {
   return (
     <header className="topbar">
       <div className="wrap flex items-center gap-2 sm:gap-4 py-2">
@@ -28,7 +29,7 @@ export function TopBar({ area, onArea, totalStars }) {
           ))}
         </nav>
         <span className="chip bg-[var(--photon-soft)] text-[var(--ink-strong)] ml-auto shrink-0 tabular-nums" title="Stars earned in Missions and the Boss Quiz">
-          <span className="stars"><Icon name="star" fill size={16} className="on" /></span> {totalStars} / 15<span className="sr-only"> stars</span>
+          <span className="stars"><Icon name="star" fill size={16} className="on" /></span> {totalStars} / {maxStars}<span className="sr-only"> stars</span>
         </span>
       </div>
     </header>
@@ -48,8 +49,8 @@ export function Stage({ left, screen, tablet }) {
   )
 }
 
-export function StatusTablet({ run, revealed, health }) {
-  if (!run) return <div className="text-[13px] muted">No photons sent yet. {health ? '' : <span className="text-[var(--bad)]">The simulator backend is offline.</span>}</div>
+export function StatusTablet({ run, revealed, healthError }) {
+  if (!run) return <div className="text-[13px] muted">No photons sent yet. {healthError && <span className="text-[var(--bad)]">The simulator backend is offline.</span>}</div>
   const cell = (k, v) => <div className="bg-[var(--tint)] rounded-lg px-2 py-1.5 text-center"><div className="text-[11px] muted">{k}</div><div className="font-extrabold text-[var(--ink-strong)]">{v}</div></div>
   return (
     <div>
@@ -93,19 +94,19 @@ export function Inspector({ run, index, step, onClose, hint }) {
           {p.eve_read && show && (
             <li>Eve peeks with <b>{sym(p.eve_filter)} glasses</b>.{' '}
               {p.eve_changed
-                ? <span className="text-[var(--bad)]">Wrong guess! She bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color="#E0344B" />.</span>
+                ? <span className="text-[var(--bad)]">Wrong guess, so she bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color={BAD} />.</span>
                 : <>Lucky guess: the stick stays <Photon filter={p.eve_filter} bit={p.eve_bit} />.</>}</li>
           )}
           {show && (
             <li>Bob looks with <b>{sym(p.bob_filter)} glasses</b> and reads <b className={p.error && step >= 4 ? 'text-[var(--bad)]' : ''}>{p.bob_bit}</b>.{' '}
               {p.same_filter ? 'Same glasses as Alice, so he can be sure.' : 'Different glasses from Alice, so it was only a coin-flip guess.'}
-              {p.noise_flip && <span className="text-[var(--check)]"> Noise on the line flipped his number!</span>}</li>
+              {p.noise_flip && <span className="text-[var(--check)]"> Noise on the line flipped his number.</span>}</li>
           )}
           {step >= 3 && (
-            <li>{p.same_filter ? <b className="text-[var(--good)]">Keep it!</b> : <b className="text-[var(--ink-soft)]">Throw it away.</b>}
+            <li>{p.same_filter ? <b className="text-[var(--good)]">Keep it.</b> : <b className="text-[var(--ink-soft)]">Throw it away.</b>}
               {p.is_check && step >= 4 ? ' They say this number out loud to check for a spy.' : ''}
               {p.in_key && step >= 5 ? ' It becomes part of the secret key.' : ''}
-              {p.error && step >= 4 ? <span className="text-[var(--bad)]"> Bob's number is wrong: a sign of a spy!</span> : ''}</li>
+              {p.error && step >= 4 ? <span className="text-[var(--bad)]"> Bob's number is wrong, a sign of a spy.</span> : ''}</li>
           )}
         </ol>
         {hint && <p className="muted text-[13px] mt-3 mb-0">{hint}</p>}
@@ -123,10 +124,10 @@ export function Inspector({ run, index, step, onClose, hint }) {
 export function Footer({ health, healthError }) {
   return (
     <footer className="wrap py-8 text-center text-[13px] muted">
-      Team 6 · Group 2 Software Engineer · CADT Quantum Computing ·{' '}
-      {health
-        ? <span className="text-[var(--good)]">Simulator online (Qiskit {health.qiskit})</span>
-        : <span className="text-[var(--bad)]">{healthError || 'Checking simulator…'}</span>}
+      Team 6, Group 2 (Software Engineering), CADT Quantum Computing.{' '}
+      {healthError
+        ? <span className="text-[var(--bad)]">{healthError}</span>
+        : health && <>Simulated with Qiskit {health.qiskit}.</>}
     </footer>
   )
 }

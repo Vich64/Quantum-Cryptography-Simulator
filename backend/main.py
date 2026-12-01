@@ -112,9 +112,8 @@ def circuit(
     bob_filter: Literal["+", "x"] = Query(...),
     eve_filter: Literal["+", "x"] | None = Query(None),
 ):
-    to_basis = {"+": 0, "x": 1}
     text = bb84.circuit_text(
-        alice_bit, to_basis[alice_filter], to_basis[bob_filter], to_basis[eve_filter] if eve_filter else None
+        alice_bit, TO_BASIS[alice_filter], TO_BASIS[bob_filter], TO_BASIS[eve_filter] if eve_filter else None
     )
     return {"circuit": text}
 
@@ -128,6 +127,7 @@ class RsaEveRequest(BaseModel):
     factor: bool = Field(True, description="Eve tries to factor n into p and q")
     max_steps: int = Field(rsa.DEFAULT_MAX_STEPS, ge=1, le=rsa.MAX_FACTOR_STEPS, description="Factoring tries before Eve gives up")
     tamper_block: int | None = Field(None, ge=0, description="Index of one ciphertext block Eve changes")
+    shor: bool = Field(False, description="Quantum Eve factors n with Shor's algorithm (simulated for n < 256)")
 
 
 class RsaRunRequest(BaseModel):
@@ -170,6 +170,29 @@ class RsaFactoring(BaseModel):
     recovered_message: str | None = None
 
 
+class RsaShorAttempt(BaseModel):
+    a: int | None
+    outcome: str  # factored | no_period | odd_period | trivial_root | even
+    measured: int | None = None
+    phase_bits: int | None = None
+    phase: float | None = None
+    period: int | None = None
+
+
+class RsaShor(BaseModel):
+    attempted: bool
+    too_big: bool | None = None
+    factored: bool | None = None
+    n_bits: int | None = None
+    max_bits: int | None = None
+    qubits: int | None = None
+    recovered_factors: list[int] | None = None
+    attempts: list[RsaShorAttempt] | None = None
+    elapsed_ms: float | None = None
+    recovered_d: int | None = None
+    recovered_message: str | None = None
+
+
 class RsaTamper(BaseModel):
     block_index: int
     original_c: int
@@ -185,6 +208,7 @@ class RsaEveResult(BaseModel):
     detected_by_protocol: bool
     protocol_error_rate: float
     factoring: RsaFactoring
+    quantum: RsaShor
     tamper: RsaTamper | None
 
 
@@ -225,6 +249,7 @@ def rsa_run(req: RsaRunRequest):
             eve_factor=bool(eve and eve.factor),
             max_steps=eve.max_steps if eve else rsa.DEFAULT_MAX_STEPS,
             tamper_block=eve.tamper_block if eve else None,
+            eve_shor=bool(eve and eve.shor),
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
