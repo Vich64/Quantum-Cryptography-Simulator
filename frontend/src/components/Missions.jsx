@@ -236,7 +236,9 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
   const table = P && (
     <table className="gtable mx-auto">
       <tbody>
-        <tr><th>Photon</th>{P.map((p, i) => <td key={i} className={cellCls(i)} onClick={() => phase === 'compare' && toggle(i)}>{p.index}</td>)}</tr>
+        <tr><th>Photon</th>{P.map((p, i) => <td key={i} className={cellCls(i)} onClick={() => phase === 'compare' && toggle(i)}>{phase === 'compare' && !checked
+          ? <button type="button" className="cellbtn" aria-pressed={tapped.has(i)} aria-label={`Photon ${p.index}: same glasses`}>{p.index}</button>
+          : p.index}</td>)}</tr>
         {showAlice && <tr className="pop"><th>Alice's glasses</th>{P.map((p, i) => <td key={i} className={phase !== 'compare' ? cellCls(i) : ''}><GlassTag filter={p.alice_filter} /></td>)}</tr>}
         <tr><th>Bob's glasses</th>{P.map((p, i) => <td key={i} className={phase !== 'compare' && showAlice ? cellCls(i) : ''}><GlassTag filter={p.bob_filter} /></td>)}</tr>
         <tr><th>Bob saw</th>{P.map((p, i) => <td key={i} className={phase !== 'compare' && showAlice ? cellCls(i) : ''}><Photon filter={p.bob_filter} bit={p.bob_bit} size={20} /></td>)}</tr>

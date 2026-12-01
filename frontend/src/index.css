@@ -203,6 +203,9 @@ input[type="range"] { height: 22px; }
 .ptable td.err { color: var(--bad); }
 .ptable tr.fresh td, .ptable tr.fresh th { animation: rowin .45s ease-out; }
 @keyframes rowin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* A focusable button filling a table cell; the cell keeps its click handler and look. */
+.cellbtn { display: block; width: 100%; height: 100%; min-height: inherit; padding: 0; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; }
+.cellbtn:focus-visible { outline: 3px solid var(--plus); outline-offset: -3px; }
 .bits { font-family: var(--mono); font-size: 13px; letter-spacing: .5px; }
 .bit-bad { color: var(--bad); font-weight: 700; text-decoration: underline; }
 .meter { position: relative; height: 16px; border-radius: 6px; background: var(--tint); overflow: hidden; border: 2px solid var(--ink-strong); }
