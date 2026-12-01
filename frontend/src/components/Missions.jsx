@@ -133,7 +133,7 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
     screen = (
       <div className="screen-pad text-center" key={r}>
         <div className="muted text-[12px]">Stick {r + 1} of 6</div>
-        <div className="pop my-2 inline-block panel px-8 py-4"><Photon filter={f} bit={b} size={80} width={6} color="#16133A" /></div>
+        <div className="pop my-2 inline-block panel px-8 py-4"><Photon filter={f} bit={b} size={80} width={6} /></div>
         <div className="text-[13px]">Bob reads it with the right glasses: <Glasses filter={f} size={44} label={false} /></div>
         <div className="flex justify-center gap-4 mt-3">
           {[0, 1].map((v) => (

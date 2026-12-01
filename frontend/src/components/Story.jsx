@@ -1,6 +1,7 @@
 import { Avatar, Bubble, Glasses } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
 import { Photon } from './Photon.jsx'
+import { BAD } from '../colors.js'
 
 const PAGES = [
   {
@@ -70,7 +71,7 @@ function Scene({ page }) {
         <div className="text-center">
           <div className="flex justify-center gap-5 mt-4">
             {[['+', 0], ['+', 1], ['x', 0], ['x', 1]].map(([f, b]) => (
-              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} color="#16133A" width={5} /></div>
+              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} width={5} /></div>
             ))}
           </div>
           <p className="mt-5 text-[13px] max-w-sm mx-auto">Up-and-down, side-to-side, or slanted one of two ways: <b>which way it points</b> tells you the number.</p>
@@ -113,7 +114,7 @@ function Scene({ page }) {
             <Arrow />
             <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess!</div></div>
             <Arrow />
-            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color="#E0344B" width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
+            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color={BAD} width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
             <Arrow />
             <div className="text-center"><Avatar who="bob" size={46} /><div><Glasses filter="+" size={40} label={false} /></div><div className="text-[11px]">reads 0 or 1</div></div>
           </div>

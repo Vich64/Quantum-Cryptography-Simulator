@@ -1,9 +1,9 @@
 import { Icon } from './Icons.jsx'
 import { Bubble, Glasses, GlassTag } from './Characters.jsx'
 import { Photon, sym } from './Photon.jsx'
+import { BAD, INK } from '../colors.js'
 import { QBER_LIMIT } from '../rules.js'
 
-const BAD = '#E0344B'
 export const pct = (v, d = 0) => (v == null ? '–' : `${(v * 100).toFixed(d)}%`)
 
 export const STATUS = {
@@ -70,7 +70,7 @@ function PhotonTable({ run, step, selected, onSelect }) {
           { key: 'ef', label: "Eve's glasses", show: 2, cell: (p) => (p.eve_read ? <GlassTag filter={p.eve_filter} /> : '') },
           {
             key: 'ep', label: 'After Eve', show: 2,
-            cell: (p) => (p.eve_read ? <Photon filter={p.eve_filter} bit={p.eve_bit} size={big ? 26 : 18} width={big ? 3 : 2.4} color={p.eve_changed ? BAD : '#16133A'}
+            cell: (p) => (p.eve_read ? <Photon filter={p.eve_filter} bit={p.eve_bit} size={big ? 26 : 18} width={big ? 3 : 2.4} color={p.eve_changed ? BAD : INK}
               title={p.eve_changed ? 'changed by Eve' : 'Eve guessed the right filter'} /> : ''),
           },
         ]
