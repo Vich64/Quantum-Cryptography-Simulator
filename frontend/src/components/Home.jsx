@@ -65,19 +65,19 @@ export function LearnPath({ stops, current, onGo }) {
 /* ---------- The Lab: Photon Lab and Spy Lab ---------- */
 
 const LABS = [
-  { id: 'simulator', name: 'Photon Lab', icon: 'photon', tone: 'plus', what: 'Send photons and watch the key appear, one step at a time.' },
-  { id: 'eve', name: 'Spy Lab', icon: 'spy', tone: 'eve', what: 'Let Eve listen and see how Alice and Bob catch her.' },
-  { id: 'rsa', name: 'RSA Lab', icon: 'lock', tone: 'photon', what: 'Lock a classical message with a padlock and test Eve against it.' },
+  { id: 'simulator', name: 'Photon Lab', icon: 'photon', what: 'Send photons and watch the key appear, one step at a time.' },
+  { id: 'eve', name: 'Spy Lab', icon: 'spy', what: 'Let Eve listen and see how Alice and Bob catch her.' },
+  { id: 'rsa', name: 'RSA Lab', icon: 'lock', what: 'Lock a classical message with a padlock and test Eve against it.' },
+  { id: 'comparison', name: 'Classical vs Quantum', icon: 'swap', what: 'Compare RSA and BB84, and see what Bob and Eve learn.' },
 ]
 
-/** Switch between the two labs. Shared settings (Eve %, noise) are shown inside each lab. */
+/** Switch between the labs. Shared settings (Eve %, noise) are shown inside each lab. */
 export function LabTabs({ tab, setTab }) {
   return (
     <nav className="labtabs" aria-label="Lab">
       {LABS.map((l) => (
         <button key={l.id} type="button" className={`labtab ${tab === l.id ? 'here' : ''}`} aria-current={tab === l.id ? 'page' : undefined} onClick={() => setTab(l.id)}>
-          <span className={`tile-ico ${l.tone}`} aria-hidden><Icon name={l.icon} size={22} /></span>
-          <span><b>{l.name}</b><span className="what">{l.what}</span></span>
+          <Icon name={l.icon} size={18} />{l.name}
         </button>
       ))}
     </nav>
@@ -109,17 +109,14 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
 
       <div className="homegrid">
         <section className="card choice learn" aria-labelledby="learn-title">
-          <div className="flex items-center gap-3">
-            <span className="tile-ico photon" aria-hidden><Icon name="book" size={24} /></span>
-            <div>
-              <h2 id="learn-title">Learn</h2>
-              <p className="m-0 muted">Read the story, play 4 missions, then beat the Boss Quiz.</p>
-            </div>
+          <div>
+            <h2 id="learn-title">Learn</h2>
+            <p className="m-0 muted">Read the story, play 4 missions, then beat the Boss Quiz.</p>
           </div>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between text-[13px]">
-              <span className="muted">{finished ? 'All done. Great work!' : fresh ? 'Start here if you are new' : `Up next: ${next.label}`}</span>
-              <span className="tabular-nums muted">{done} of {stops.length} done · <span className="stars"><Icon name="star" fill size={14} className="on" /></span> {totalStars} / {maxStars}</span>
+              <span className="muted">{finished ? 'All done.' : fresh ? 'Start here if you are new' : `Up next: ${next.label}`}</span>
+              <span className="tabular-nums muted">{done} of {stops.length} done <span className="stars ml-3"><Icon name="star" fill size={14} className="on" /></span> {totalStars} / {maxStars}</span>
             </div>
             <PathBar done={done} total={stops.length} />
             <Stops stops={stops} current={-1} onGo={onGo} />
@@ -132,17 +129,13 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
         </section>
 
         <section className="card choice lab" aria-labelledby="lab-title">
-          <div className="flex items-center gap-3">
-            <span className="tile-ico" aria-hidden><Icon name="flask" size={24} /></span>
-            <div>
-              <h2 id="lab-title">Lab</h2>
-              <p className="m-0 muted">Free play. Change the settings and run real Qiskit simulations.</p>
-            </div>
+          <div>
+            <h2 id="lab-title">Lab</h2>
+            <p className="m-0 muted">Free play. Change the settings and run real Qiskit simulations.</p>
           </div>
           <div className="grid gap-2">
             {LABS.map((l) => (
               <button key={l.id} type="button" className="labpick" onClick={() => onLab(l.id)}>
-                <span className={`tile-ico ${l.tone}`} aria-hidden><Icon name={l.icon} size={22} /></span>
                 <span><b>{l.name}</b><span className="what">{l.what}</span></span>
                 <Icon name="right" size={22} className="go" />
               </button>
