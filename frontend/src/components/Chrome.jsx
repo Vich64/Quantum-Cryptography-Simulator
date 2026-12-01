@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getCircuit } from '../api.js'
+import { BAD } from '../colors.js'
 import { Icon } from './Icons.jsx'
 import { GlowPhoton, Photon, sym } from './Photon.jsx'
 import { STATUS, pct } from './Simulator.jsx'
@@ -93,7 +94,7 @@ export function Inspector({ run, index, step, onClose, hint }) {
           {p.eve_read && show && (
             <li>Eve peeks with <b>{sym(p.eve_filter)} glasses</b>.{' '}
               {p.eve_changed
-                ? <span className="text-[var(--bad)]">Wrong guess! She bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color="#E0344B" />.</span>
+                ? <span className="text-[var(--bad)]">Wrong guess! She bends the stick into <Photon filter={p.eve_filter} bit={p.eve_bit} color={BAD} />.</span>
                 : <>Lucky guess: the stick stays <Photon filter={p.eve_filter} bit={p.eve_bit} />.</>}</li>
           )}
           {show && (

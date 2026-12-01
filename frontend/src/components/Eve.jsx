@@ -2,11 +2,11 @@ import { Fragment } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Bubble } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
+import { BAD, GOOD, INK, INK_SOFT } from '../colors.js'
 import { cleverEvePercent, expectedQber, QBER_LIMIT as LIMIT } from '../rules.js'
 import { ErrorMeter, pct } from './Simulator.jsx'
 
-const axis = { fontSize: 12, fill: '#5B5F86' }
-const INK = '#16133A'
+const axis = { fontSize: 12, fill: INK_SOFT }
 const GRID = '#E3E8F4'
 const asPct = (v) => `${Math.round(v * 100)}%`
 
@@ -135,7 +135,7 @@ function MistakeBars({ run }) {
           <Tooltip formatter={(v) => pct(v, 1)} />
           <ReferenceLine x={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line 11%', position: 'top', fontSize: 12, fill: INK }} />
           <Bar dataKey="v" name="Mistakes" radius={[0, 4, 4, 0]} barSize={22} label={{ position: 'right', formatter: (v) => pct(v), fontSize: 13, fontWeight: 700, fill: INK }} stroke={INK} strokeWidth={2}>
-            {bars.map((b, i) => <Cell key={i} fill={b.v > LIMIT ? '#E0344B' : '#0E9F6E'} />)}
+            {bars.map((b, i) => <Cell key={i} fill={b.v > LIMIT ? BAD : GOOD} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -227,11 +227,11 @@ function VerdictStep({ run }) {
 
 /* ---------- Step 3: spy map, one cell per kept photon ---------- */
 const KINDS = {
-  caught: { label: 'Eve touched it: mistake caught in a checked number', bg: '#E0344B', fg: '#fff', border: '#E0344B' },
-  theory: { label: 'Eve touched it: mistake hiding in the key', bg: '#FDE4E7', fg: '#7A1022', border: '#E0344B' },
-  hidden: { label: 'Eve touched it: no mistake (right glasses, or Bob got lucky)', bg: '#F3EAFD', fg: '#4B1785', border: '#8B3DDB' },
-  noise: { label: 'Eve never touched it, but noise made a mistake', bg: '#FFF0D1', fg: '#5E3700', border: '#E08A00' },
-  clean: { label: 'Eve never touched it', bg: '#F3F5FB', fg: '#5B5F86', border: '#D3DAEC' },
+  caught: { label: 'Eve touched it: mistake caught in a checked number', bg: 'var(--bad)', fg: '#fff', border: 'var(--bad)' },
+  theory: { label: 'Eve touched it: mistake hiding in the key', bg: 'var(--bad-soft)', fg: '#7A1022', border: 'var(--bad)' },
+  hidden: { label: 'Eve touched it: no mistake (right glasses, or Bob got lucky)', bg: 'var(--eve-soft)', fg: '#4B1785', border: 'var(--eve)' },
+  noise: { label: 'Eve never touched it, but noise made a mistake', bg: 'var(--check-soft)', fg: '#5E3700', border: 'var(--check)' },
+  clean: { label: 'Eve never touched it', bg: 'var(--tint)', fg: 'var(--ink-soft)', border: 'var(--line)' },
 }
 function kindOf(p) {
   if (p.eve_read) return p.error ? (p.is_check ? 'caught' : 'theory') : 'hidden'
@@ -325,7 +325,7 @@ function DetectionChart({ run }) {
       <ResponsiveContainer width="100%" height={210}>
         <LineChart data={data} margin={{ top: 16, right: 16, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey="n" tick={axis} type="number" domain={[0, maxN]} label={{ value: 'numbers checked', position: 'insideBottomRight', offset: -2, fontSize: 12, fill: '#5B5F86' }} />
+          <XAxis dataKey="n" tick={axis} type="number" domain={[0, maxN]} label={{ value: 'numbers checked', position: 'insideBottomRight', offset: -2, fontSize: 12, fill: INK_SOFT }} />
           <YAxis domain={[0, 1]} tickFormatter={asPct} tick={axis} ticks={[0, 0.5, 1]} />
           <Tooltip formatter={(v) => pct(v, 0)} labelFormatter={(l) => `${l} numbers checked`} />
           <Legend wrapperStyle={{ fontSize: 12 }} itemSorter="dataKey" />
@@ -362,7 +362,7 @@ function Sweep({ sweep, sweepBusy, onSweep }) {
             <Tooltip formatter={(v) => pct(v, 1)} labelFormatter={(l) => `Eve peeks at ${l}%`} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <ReferenceLine y={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line', position: 'insideTopLeft', fontSize: 12, fill: INK }} />
-            <Line type="linear" dataKey="theory" name={sweep.noise_fraction > 0 ? `What the maths predicts (with ${pct(sweep.noise_fraction)} noise)` : 'What the maths predicts'} stroke="#5B5F86" strokeDasharray="5 4" strokeWidth={2} dot={false} />
+            <Line type="linear" dataKey="theory" name={sweep.noise_fraction > 0 ? `What the maths predicts (with ${pct(sweep.noise_fraction)} noise)` : 'What the maths predicts'} stroke={INK_SOFT} strokeDasharray="5 4" strokeWidth={2} dot={false} />
             <Line type="monotone" dataKey="measured" name={`Qiskit simulation (${sweep.n_photons} photons each)`} stroke="#6A1FC2" strokeWidth={2} dot={{ r: 4, stroke: '#fff', strokeWidth: 2 }} />
           </LineChart>
         </ResponsiveContainer>
