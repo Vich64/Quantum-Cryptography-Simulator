@@ -101,9 +101,10 @@ Then open http://localhost:5173. Vite forwards `/api` to port 8000.
    .venv\Scripts\python -m pytest -q
    ```
 
-   All 17 should pass. They cover:
+   All 18 should pass. They cover:
    - the slide 12 example gives the key 0 0 1 0 1
    - about 50% of photons are kept
+   - the bits said out loud during the check never end up in the key
    - 0% errors without Eve
    - about 25% errors when Eve reads every photon
    - the key is rejected above 11%

@@ -34,6 +34,20 @@ def test_no_eve_means_zero_errors_and_same_key():
         assert r["keys_match"]
 
 
+def test_bits_said_out_loud_never_enter_the_key():
+    # The checked bits are public, so the key is exactly the kept photons that were not checked.
+    for seed in range(5):
+        r = bb84.run_bb84(256, eve_fraction=0.5, check_fraction=0.25, seed=seed)
+        kept = [p for p in r["photons"] if p["same_filter"]]
+        assert r["check_count"] > 0
+        assert not any(p["is_check"] and p["in_key"] for p in r["photons"])
+        assert all(p["in_key"] != p["is_check"] for p in kept)
+        assert not any(p["in_key"] for p in r["photons"] if not p["same_filter"])
+        assert len(r["alice_key"]) == r["kept_count"] - r["check_count"]
+        assert r["alice_key"] == [p["alice_bit"] for p in kept if not p["is_check"]]
+        assert r["bob_key"] == [p["bob_bit"] for p in kept if not p["is_check"]]
+
+
 def test_eve_on_every_photon_gives_about_25_percent_errors():
     r = bb84.run_bb84(4000, eve_fraction=1.0, seed=11)
     assert 0.21 <= r["actual_qber"] <= 0.29
