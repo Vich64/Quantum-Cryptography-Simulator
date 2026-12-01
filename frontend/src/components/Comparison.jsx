@@ -221,7 +221,7 @@ export default function Comparison() {
             <li>RSA here uses tiny keys and no padding. Real RSA encryption uses secure encoding such as OAEP. A bounded trial-division failure does not establish security.</li>
             <li>BB84 distributes a key; it does not directly encrypt the message. Real QKD also needs authenticated classical communication, error correction, key verification and privacy amplification. This app does not implement those security steps.</li>
             <li>The simulator can inspect both keys and Eve’s knowledge. Alice and Bob would not have this complete view during a real exchange.</li>
-            <li>A sufficiently capable quantum computer running Shor’s algorithm threatens RSA. This comparison does not implement Shor’s algorithm, and RSA does not represent every classical or post-quantum method.</li>
+            <li>A sufficiently capable quantum computer running Shor’s algorithm threatens RSA. You can watch a simulated Shor run break a small lock in the RSA Lab. RSA does not represent every classical or post-quantum method.</li>
           </ul>
           <p>Read more: <a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution" target="_blank" rel="noreferrer">IBM: quantum key distribution</a> · <a href="https://www.rfc-editor.org/rfc/rfc8017.html" target="_blank" rel="noreferrer">RSA encryption specification</a></p>
         </details>
