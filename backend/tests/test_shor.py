@@ -1,5 +1,6 @@
 """Tests for quantum Eve: Shor's algorithm (backend/shor.py) and its use in the RSA lab."""
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -47,7 +48,8 @@ def test_circuit_uses_one_control_qubit_plus_the_work_register():
 def test_shor_factors_small_semiprimes(n, factors):
     r = shor.shor_factor(n, seed=3)
     assert r["factored"] and r["recovered_factors"] == factors
-    assert r["attempts"][-1]["outcome"] in ("factored", "lucky_gcd")
+    assert r["attempts"][-1]["outcome"] == "factored"
+    assert all(math.gcd(t["a"], n) == 1 for t in r["attempts"])  # every try runs the quantum step
 
 
 def test_lock_too_big_to_simulate_is_reported_not_run():

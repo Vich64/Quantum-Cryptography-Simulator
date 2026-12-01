@@ -173,7 +173,7 @@ class RsaFactoring(BaseModel):
 
 class RsaShorAttempt(BaseModel):
     a: int | None
-    outcome: str  # factored | no_period | odd_period | trivial_root | lucky_gcd | even
+    outcome: str  # factored | no_period | odd_period | trivial_root | even
     measured: int | None = None
     phase_bits: int | None = None
     phase: float | None = None

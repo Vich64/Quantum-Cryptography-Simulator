@@ -115,13 +115,11 @@ def shor_factor(n: int, seed: int | None = None, max_attempts: int = DEFAULT_MAX
     start = time.perf_counter()
     attempts = []
     factors = None
+    # Textbook Shor stops early if a random a happens to share a factor with n (gcd(a, n) > 1). That
+    # classical shortcut skips the quantum step, so for teaching Eve only picks a's coprime to n.
+    coprime = [a for a in range(2, n - 1) if math.gcd(a, n) == 1]
     for i in range(max_attempts):
-        a = int(rng.integers(2, n - 1))
-        g = math.gcd(a, n)
-        if g > 1:  # a lucky guess already shares a factor with n: no quantum step needed
-            attempts.append({"a": a, "outcome": "lucky_gcd"})
-            factors = sorted([g, n // g])
-            break
+        a = int(rng.choice(coprime))
         step = find_order(a, n, seed=seed + i)
         r = step["period"]
         if r is None:
