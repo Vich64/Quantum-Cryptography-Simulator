@@ -26,6 +26,7 @@ const P = {
   coin: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5.5" /></>,
   tree: <><path d="M12 3 17.5 10.5h-3L19 17H5l4.5-6.5h-3z" /><path d="M12 17v4" /></>,
   sparkle: <><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><path d="m6.3 6.3 2.4 2.4M15.3 15.3l2.4 2.4M17.7 6.3l-2.4 2.4M8.7 15.3l-2.4 2.4" /></>,
+  key: <><circle cx="8" cy="15.5" r="4.5" /><path d="m11.2 12.3 8.8-8.8M16.5 7l2.5 2.5M14 9.5l2 2" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
 }
 
