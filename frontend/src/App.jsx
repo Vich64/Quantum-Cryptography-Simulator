@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getHealth, runBB84, runRSA, runSweep } from './api.js'
 import { AREA, Footer, Inspector, Stage, StatusTablet, TopBar } from './components/Chrome.jsx'
+import Comparison from './components/Comparison.jsx'
 import { cleverEvePercent, EveLeft, EveScreen } from './components/Eve.jsx'
 import { Home, LabTabs, LearnPath, learnStops, nextStop } from './components/Home.jsx'
 import { MISSIONS, Missions } from './components/Missions.jsx'
@@ -157,7 +158,7 @@ export default function App() {
     },
   }
   const v = views[tab]
-  const labTab = tab === 'simulator' || tab === 'eve' || tab === 'rsa'
+  const labTab = tab === 'simulator' || tab === 'eve' || tab === 'rsa' || tab === 'comparison'
   const revealed = { kept: tab !== 'simulator' || step >= 3, errors: tab !== 'simulator' || step >= 4 }
   // The inspector stays closed until a photon is tapped (photon table, or the Spy Lab's spy map).
   const showInspector = run && selected != null && (tab === 'simulator' || (tab === 'eve' && eveStep === 3))
@@ -174,6 +175,8 @@ export default function App() {
         {tab === 'home' && <Home stops={stops} totalStars={totalStars} onGo={goStop} onLab={setTab} />}
         {AREA[tab] === 'learn' && <LearnPath stops={stops} current={currentStop} onGo={goStop} />}
         {labTab && <LabTabs tab={tab} setTab={setTab} />}
+        {/* Comparison owns its state; keep it mounted when visiting the other labs. */}
+        <div hidden={tab !== 'comparison'}><Comparison /></div>
         {/* Missions stay mounted so switching tabs doesn't lose a game in progress */}
         <div hidden={tab !== 'missions'}>
           <Missions mission={mission} setMission={setMission} stars={stars} setStar={setStar}
