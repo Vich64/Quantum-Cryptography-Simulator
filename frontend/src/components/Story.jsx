@@ -6,15 +6,15 @@ import { BAD } from '../colors.js'
 const PAGES = [
   {
     title: 'Meet Alice and Bob', who: 'alice',
-    say: <>Hi! I'm Alice, and this is my friend Bob. We want to share a <b>secret key</b> so we can send each other secret notes.</>,
+    say: <>Hi, I'm Alice, and this is my friend Bob. We want to share a <b>secret key</b> so we can send each other secret notes.</>,
   },
   {
     title: 'The problem: a spy', who: 'eve',
-    say: <>Hehe, I'm Eve! When Alice sends a key over the normal internet, I can <b>copy</b> it. It's like photocopying a note: the copy is perfect, and <b>nobody knows</b> I did it!</>,
+    say: <>Hehe, I'm Eve. When Alice sends a key over the normal internet, I can <b>copy</b> it. It's like photocopying a note: the copy is perfect, and <b>nobody knows</b> I did it!</>,
   },
   {
     title: 'The quantum trick', who: 'alice',
-    say: <>So I use a quantum trick! I send each number on a tiny piece of light called a <b>photon</b>. Think of it as a little <b>light stick</b> that points one way.</>,
+    say: <>So I use a quantum trick. I send each number on a tiny piece of light called a <b>photon</b>. Think of it as a little <b>light stick</b> that points one way.</>,
   },
   {
     title: 'Magic glasses', who: 'bob',
@@ -22,15 +22,15 @@ const PAGES = [
   },
   {
     title: 'Wrong glasses = a guess', who: 'bob',
-    say: <>Here's the tricky part: I don't know which glasses Alice used! With the <b>same</b> glasses I read the right number. With the <b>wrong</b> glasses I just get a random answer, like <b>flipping a coin</b>.</>,
+    say: <>Here's the tricky part: I don't know which glasses Alice used. With the <b>same</b> glasses I read the right number. With the <b>wrong</b> glasses I just get a random answer, like <b>flipping a coin</b>.</>,
   },
   {
     title: 'How Eve gets caught', who: 'eve',
-    say: <>Uh oh. To peek, I must wear glasses too, and I have to guess which ones. When I guess wrong, I <b>bend the stick</b>! Then Bob reads some wrong numbers, and they spot my mistakes.</>,
+    say: <>Uh oh. To peek, I must wear glasses too, and I have to guess which ones. When I guess wrong, I <b>bend the stick</b>. Then Bob reads some wrong numbers, and they spot my mistakes.</>,
   },
   {
     title: 'You know BB84!', who: 'alice',
-    say: <>That's the whole idea! It's called <b>BB84</b>, invented in 1984. A spy always leaves mistakes behind. Ready to try it yourself in the missions?</>,
+    say: <>That's the whole idea. It's called <b>BB84</b>, invented in 1984. A spy always leaves mistakes behind. Ready to try it yourself in the missions?</>,
   },
 ]
 export const STORY_PAGES = PAGES.length
@@ -112,7 +112,7 @@ function Scene({ page }) {
           <div className="flex items-center justify-center flex-wrap gap-1 mt-2">
             <div className="text-center"><Avatar who="alice" size={46} /><div><Photon filter="+" bit={0} size={30} width={3.5} /></div><div className="text-[11px]">sends 0</div></div>
             <Arrow />
-            <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess!</div></div>
+            <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess</div></div>
             <Arrow />
             <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color={BAD} width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
             <Arrow />
@@ -120,7 +120,7 @@ function Scene({ page }) {
           </div>
           <div className="panel p-3 mt-4 text-[13px] text-center">
             Eve guesses wrong <b>half</b> the time. Then Bob is wrong <b>half</b> of those times.<br />
-            Half of a half = <b>a quarter</b>: about <b>25 out of 100</b> numbers come out wrong. That's how Eve gets caught!
+            Half of a half = <b>a quarter</b>: about <b>25 out of 100</b> numbers come out wrong. That's how Eve gets caught.
           </div>
         </div>
       )

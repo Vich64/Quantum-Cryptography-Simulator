@@ -90,7 +90,7 @@ function Preview({ settings }) {
         {expected > LIMIT
           ? <>About <b>{pct(expected)}</b> mistakes: over the spy line. Alice and Bob should spot her.</>
           : f > 0
-            ? <>About <b>{pct(expected)}</b> mistakes: under the spy line. Eve might stay hidden!</>
+            ? <>About <b>{pct(expected)}</b> mistakes: under the spy line, so Eve might stay hidden.</>
             : <>No spy. {p > 0 ? <>Any mistakes will only be <b>noise</b>.</> : 'Bob should read every kept number right.'}</>}
       </div>
       <p className="text-[13px] muted m-0">Real runs wobble around this guess, more so with only a few photons.</p>
@@ -148,7 +148,7 @@ function EveCopy({ run }) {
   if (run.eve_count === 0) {
     return (
       <div className="note good">
-        This time nobody was listening{run.noise_fraction > 0 ? ', so every mistake was noise' : ''}. But only the simulator knows that!
+        This time nobody was listening{run.noise_fraction > 0 ? ', so every mistake was noise' : ''}. Only the simulator knows that.
       </div>
     )
   }
@@ -157,7 +157,7 @@ function EveCopy({ run }) {
   return (
     <div className={`note ${run.status === 'accepted' ? 'warn' : ''} space-y-2`}>
       {run.status === 'accepted'
-        ? <div><Icon name="alert" size={18} /> "Carry on" does <b>not</b> mean "no spy"! Eve peeked at {run.eve_count} photons.</div>
+        ? <div><Icon name="alert" size={18} /> "Carry on" does <b>not</b> mean "no spy". Eve peeked at {run.eve_count} photons.</div>
         : <div>Good thing they threw it away: Eve peeked at {run.eve_count} photons.</div>}
       {keyLen > 0 && (
         <>
@@ -439,7 +439,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
 
       {step === 1 && (
         <>
-          <Bubble who="eve">To steal a number I must look at the photon before Bob. I don't know Alice's glasses, so I <b>guess</b>. When I guess wrong, I <b>bend the stick</b>!</Bubble>
+          <Bubble who="eve">To steal a number I must look at the photon before Bob. I don't know Alice's glasses, so I <b>guess</b>. When I guess wrong, I <b>bend the stick</b>.</Bubble>
           <EveToggle settings={settings} setSettings={setSettings} />
           <label className={settings.eveOn ? '' : 'opacity-50'}>
             Eve peeks at <b className="text-[var(--ink-strong)]">{settings.evePercent}%</b> of photons
