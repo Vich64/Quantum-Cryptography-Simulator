@@ -44,7 +44,7 @@ export function QuizScreen({ quiz, setQuiz }) {
     return (
       <div className="screen-pad">
         <Celebrate stars={quizStars(score)} title={`Boss Quiz: ${score} / ${QUESTIONS.length}`}>
-          {score === 5 ? 'Perfect! You really know how BB84 works.' : 'Nice try! Check the answers below, then play again for 3 stars.'}
+          {score === 5 ? 'Perfect score. You really know how BB84 works.' : 'Nice try. Check the answers below, then play again for 3 stars.'}
         </Celebrate>
         <ol className="pl-5 text-[14px] space-y-1">
           {QUESTIONS.map((q, i) => (
@@ -78,7 +78,7 @@ export function QuizScreen({ quiz, setQuiz }) {
       </div>
       {picked != null && (
         <div className={`note mt-4 pop ${picked === q.answer ? 'good' : 'bad'}`}>
-          <b>{picked === q.answer ? 'Correct!' : 'Not quite.'}</b> {q.why}
+          <b>{picked === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.why}
         </div>
       )}
     </div>
@@ -96,10 +96,10 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
   return (
     <>
       <div>
-        <div className="text-[13px] text-[var(--ink-soft)]">Boss Quiz · score {score} / {QUESTIONS.length}</div>
+        <div className="text-[13px] text-[var(--ink-soft)]">Score: {score} of {QUESTIONS.length}</div>
         <h2>Beat the Boss Quiz</h2>
       </div>
-      <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>!</Bubble>
+      <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>.</Bubble>
       <div className="segs" aria-label="Progress">
         {QUESTIONS.map((q, i) => (
           <span key={i} className={answers[i] == null ? '' : answers[i] === q.answer ? 'good' : 'bad'} />

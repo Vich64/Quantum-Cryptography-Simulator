@@ -7,18 +7,18 @@ import { QBER_LIMIT } from '../rules.js'
 export const pct = (v, d = 0) => (v == null ? '–' : `${(v * 100).toFixed(d)}%`)
 
 export const STATUS = {
-  accepted: { label: 'Few mistakes: OK to go on', cls: 'good' },
-  rejected: { label: 'Too many mistakes! Key thrown away', cls: 'bad' },
-  too_short: { label: 'Too few numbers to check', cls: 'idle' },
+  accepted: { label: 'Key kept', cls: 'good' },
+  rejected: { label: 'Key thrown away', cls: 'bad' },
+  too_short: { label: 'Too few to check', cls: 'idle' },
 }
 
 const STEPS = [
   { title: 'Get ready', who: 'alice', body: <>Pick how many photons I should send, then press <b>Start</b>. New here? Try the <b>easy 8-photon example</b> first.</> },
-  { title: 'Step 1 · Alice sends', who: 'alice', body: <>For every photon I pick a random <b>number</b> (0 or 1) and random <b>glasses</b> (+ or ×). Then I send a light stick pointing the matching way.</> },
-  { title: 'Step 2 · Bob reads', who: 'bob', body: <>I don't know Alice's glasses, so I pick my own at random. <b>Same glasses</b> as Alice: I read the right number. <b>Different glasses</b>: I just guess, like flipping a coin.</> },
-  { title: 'Step 3 · Compare glasses', who: 'alice', body: <>Bob and I say out loud which <b>glasses</b> we used, but never the numbers. We keep only the photons where our glasses <b>match</b> (the blue ones). That's about half.</> },
-  { title: 'Step 4 · Check for a spy', who: 'bob', body: <>We read a few kept numbers out loud (orange) to compare them. More than <b>1 in 10</b> wrong? A spy (or a very noisy line) was there, so we throw the key away. Fewer? We carry on, but a <b>careful</b> spy may still have peeked at a few numbers.</> },
-  { title: 'Step 5 · Secret key ready', who: 'alice', body: <>The kept numbers we did <b>not</b> say out loud become our secret key. Bob has his own copy.</> },
+  { title: 'Step 1: Alice sends', who: 'alice', body: <>For every photon I pick a random <b>number</b> (0 or 1) and random <b>glasses</b> (+ or ×). Then I send a light stick pointing the matching way.</> },
+  { title: 'Step 2: Bob reads', who: 'bob', body: <>I don't know Alice's glasses, so I pick my own at random. <b>Same glasses</b> as Alice: I read the right number. <b>Different glasses</b>: I just guess, like flipping a coin.</> },
+  { title: 'Step 3: Compare glasses', who: 'alice', body: <>Bob and I say out loud which <b>glasses</b> we used, but never the numbers. We keep only the photons where our glasses <b>match</b> (the blue ones). That's about half.</> },
+  { title: 'Step 4: Check for a spy', who: 'bob', body: <>We read a few kept numbers out loud (orange) to compare them. More than <b>1 in 10</b> wrong? A spy (or a very noisy line) was there, so we throw the key away. Fewer? We carry on, but a <b>careful</b> spy may still have peeked at a few numbers.</> },
+  { title: 'Step 5: Secret key ready', who: 'alice', body: <>The kept numbers we did <b>not</b> say out loud become our secret key. Bob has his own copy.</> },
 ]
 
 const METER_MAX = 0.5
@@ -159,12 +159,12 @@ export function SimScreen({ run, step, selected, onSelect }) {
             <div><span className="inline-block w-28 muted">Bob's key</span><KeyBits bits={run.bob_key} other={run.alice_key} /></div>
             <div className="muted">
               {run.alice_key.length} numbers long.{' '}
-              {run.keys_match ? 'Both keys are exactly the same!' : 'Red numbers are different: Eve messed up the key.'}
+              {run.keys_match ? 'Both keys are exactly the same.' : 'Red numbers are different: Eve messed up the key.'}
               {run.status === 'accepted' && !run.keys_match && ' Some mistakes slipped past the check (they weren\'t said out loud).'}
             </div>
             {run.status === 'accepted' && run.eve_count > 0 && (
               <div className="note warn text-[13px]">
-                Few mistakes, so Alice and Bob carry on. But Eve's copy matches <b>{run.eve_known_key_bits} of the {run.alice_key.length}</b> key numbers!
+                Few mistakes, so Alice and Bob carry on. But Eve's copy matches <b>{run.eve_known_key_bits} of the {run.alice_key.length}</b> key numbers.
                 Low mistakes means "OK to continue", not "no spy". See the Spy Lab for her spy map.
               </div>
             )}
@@ -202,7 +202,7 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
   return (
     <>
       <div>
-        <div className="text-[13px] text-[var(--ink-soft)]">Photon Lab · {s.title}{run && step > 0 ? ` · ${run.n_photons} photons` : ''}</div>
+        <div className="text-[13px] text-[var(--ink-soft)]">{s.title}</div>
         <h2>Make a secret key</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2" aria-label="Spy settings shared with the Spy Lab">
@@ -213,7 +213,7 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
         <button className="linkbtn text-[14px]" onClick={onOpenSpyLab}>Change in Spy Lab</button>
       </div>
       <div key={step} className="pop"><Bubble who={s.who}>{s.body}</Bubble></div>
-      {eveNote && <Bubble who="eve">I peeked at {run.eve_count} photons with guessed glasses. The <b>red</b> sticks are the ones I bent!</Bubble>}
+      {eveNote && <Bubble who="eve">I peeked at {run.eve_count} photons with guessed glasses. The <b>red</b> sticks are the ones I bent.</Bubble>}
       {step === 5 && run?.status === 'rejected' && <div className="note bad">Too many mistakes this time: a spy or a noisy line, they can't tell which. So Alice and Bob throw this key away and start again.</div>}
       <div className="flex flex-wrap items-center gap-3">
         {!run || step === 0 ? (
