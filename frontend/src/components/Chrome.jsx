@@ -13,7 +13,7 @@ const AREAS = [
 ]
 
 /** One compact row: Home / Learn / Lab, plus the stars. The path or lab tabs sit under it, not inside it. */
-export function TopBar({ area, onArea, totalStars }) {
+export function TopBar({ area, onArea, totalStars, maxStars }) {
   return (
     <header className="topbar">
       <div className="wrap flex items-center gap-2 sm:gap-4 py-2">
@@ -29,7 +29,7 @@ export function TopBar({ area, onArea, totalStars }) {
           ))}
         </nav>
         <span className="chip bg-[var(--photon-soft)] text-[var(--ink-strong)] ml-auto shrink-0 tabular-nums" title="Stars earned in Missions and the Boss Quiz">
-          <span className="stars"><Icon name="star" fill size={16} className="on" /></span> {totalStars} / 15<span className="sr-only"> stars</span>
+          <span className="stars"><Icon name="star" fill size={16} className="on" /></span> {totalStars} / {maxStars}<span className="sr-only"> stars</span>
         </span>
       </div>
     </header>

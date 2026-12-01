@@ -4,7 +4,7 @@ import { Bubble } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
 import { BAD, GOOD, INK, INK_SOFT } from '../colors.js'
 import { cleverEvePercent, expectedQber, QBER_LIMIT as LIMIT } from '../rules.js'
-import { ErrorMeter, pct } from './Simulator.jsx'
+import { ErrorMeter, EveToggle, PhotonsSlider, pct } from './Simulator.jsx'
 
 const axis = { fontSize: 12, fill: INK_SOFT }
 const GRID = '#E3E8F4'
@@ -440,10 +440,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
       {step === 1 && (
         <>
           <Bubble who="eve">To steal a number I must look at the photon before Bob. I don't know Alice's glasses, so I <b>guess</b>. When I guess wrong, I <b>bend the stick</b>!</Bubble>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={settings.eveOn} onChange={(e) => setSettings({ ...settings, eveOn: e.target.checked })} className="accent-[var(--eve)] w-4 h-4" />
-            Let Eve the spy listen
-          </label>
+          <EveToggle settings={settings} setSettings={setSettings} />
           <label className={settings.eveOn ? '' : 'opacity-50'}>
             Eve peeks at <b className="text-[var(--ink-strong)]">{settings.evePercent}%</b> of photons
             <input type="range" min={0} max={100} step={5} disabled={!settings.eveOn} value={settings.evePercent}
@@ -462,12 +459,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
               onChange={(e) => setSettings({ ...settings, noisePercent: Number(e.target.value) })} className="w-full accent-[var(--check)]" />
             <span className="block text-[13px] muted font-normal">Real cables wobble a bit. Alice and Bob can't tell noise from Eve.</span>
           </label>
-          <label>
-            Photons Alice sends: <b className="text-[var(--ink-strong)]">{settings.nPhotons}</b>
-            <input type="range" min={8} max={256} step={8} value={settings.nPhotons}
-              onChange={(e) => setSettings({ ...settings, nPhotons: Number(e.target.value) })} className="w-full accent-[var(--ink-strong)]" />
-            <span className="block text-[13px] muted font-normal">With only a few photons Eve can get lucky. Try 128 or more.</span>
-          </label>
+          <PhotonsSlider settings={settings} setSettings={setSettings} hint="With only a few photons Eve can get lucky. Try 128 or more." />
           {error && <div className="note bad" role="alert">{error}</div>}
           <div className="flex flex-wrap items-center gap-3">
             <button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send photons</>}</button>

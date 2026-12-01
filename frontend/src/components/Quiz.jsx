@@ -2,6 +2,8 @@ import { Icon } from './Icons.jsx'
 import { Bubble, Celebrate } from './Characters.jsx'
 import { quizStars } from '../rules.js'
 
+const scoreOf = (answers) => QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+
 const QUESTIONS = [
   {
     q: 'Why does Eve make mistakes appear?',
@@ -38,7 +40,7 @@ const QUESTIONS = [
 export function QuizScreen({ quiz, setQuiz }) {
   const { index, answers } = quiz
   if (index >= QUESTIONS.length) {
-    const score = QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+    const score = scoreOf(answers)
     return (
       <div className="screen-pad">
         <Celebrate stars={quizStars(score)} title={`Boss Quiz: ${score} / ${QUESTIONS.length}`}>
@@ -86,7 +88,7 @@ export function QuizScreen({ quiz, setQuiz }) {
 export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
   const { index, answers } = quiz
   const done = index >= QUESTIONS.length
-  const score = QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+  const score = scoreOf(answers)
   const next = () => {
     if (index === QUESTIONS.length - 1) onFinish(score)
     setQuiz({ ...quiz, index: index + 1 })
