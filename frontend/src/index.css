@@ -263,17 +263,11 @@ input[type="range"] { height: 22px; }
 .stop.here .dot { background: var(--ink-strong); border-color: var(--ink-strong); color: var(--photon); box-shadow: 0 0 0 4px var(--photon-soft); }
 .stop:disabled .dot { border-color: #AEB7D3; color: #8C92B4; }
 
-.labtabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-.labtab { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--ink-strong); background: #fff; color: var(--ink); }
-.labtab b { display: block; color: var(--ink-strong); font-size: 16px; }
-.labtab .what, .labpick .what { display: block; font-size: 14px; color: var(--ink-soft); line-height: 1.35; }
+.labtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.labtab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--ink-strong); background: #fff; color: var(--ink-strong); font-weight: 700; font-size: 15px; }
 .labtab:hover:not(.here) { background: var(--tint); }
-.labtab.here { background: var(--photon-soft); box-shadow: 3px 3px 0 var(--ink-strong); }
-@media (max-width: 639px) { .labtab .what { display: none; } .labtab { align-items: center; padding: 8px 12px; } }
-.tile-ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; border: 2px solid var(--ink-strong); background: var(--card); color: var(--ink-strong); }
-.tile-ico.photon { background: var(--photon); }
-.tile-ico.plus { background: var(--plus-soft); color: var(--plus-ink); }
-.tile-ico.eve { background: var(--eve-soft); color: var(--eve); }
+.labtab.here { background: var(--ink-strong); color: #fff; }
+.labpick .what { display: block; font-size: 14px; color: var(--ink-soft); line-height: 1.35; }
 
 .hero { text-align: center; padding: 16px 0 4px; }
 .hero h1 { margin: 12px 0 8px; font-size: clamp(34px, 6vw, 58px); font-weight: 800; line-height: 1; letter-spacing: -.035em; color: var(--ink-strong); text-wrap: balance; }

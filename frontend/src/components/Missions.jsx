@@ -52,7 +52,6 @@ function DoneButtons({ onNext, onReplay, nextLabel }) {
 function TryLab({ text, onClick }) {
   return (
     <div className="trylab">
-      <span className="tile-ico photon"><Icon name="flask" size={22} /></span>
       <span className="flex-1">{text}</span>
       <button className="btn-ghost-dark" onClick={onClick}>Try it in the Lab <Icon name="right" size={18} strokeWidth={2.6} /></button>
     </div>
