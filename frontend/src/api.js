@@ -26,3 +26,5 @@ export const getCircuit = (params) => request('/api/circuit?' + new URLSearchPar
 export const getHealth = () => request('/api/health')
 export const measureOnce = (bit, aliceFilter, bobFilter) =>
   request('/api/measure?' + new URLSearchParams({ bit, alice_filter: aliceFilter, bob_filter: bobFilter }))
+export const runRSA = (body) =>
+  request('/api/rsa/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
