@@ -67,6 +67,7 @@ export function LearnPath({ stops, current, onGo }) {
 const LABS = [
   { id: 'simulator', name: 'Photon Lab', icon: 'photon', tone: 'plus', what: 'Send photons and watch the key appear, one step at a time.' },
   { id: 'eve', name: 'Spy Lab', icon: 'spy', tone: 'eve', what: 'Let Eve listen and see how Alice and Bob catch her.' },
+  { id: 'rsa', name: 'RSA Lab', icon: 'lock', tone: 'photon', what: 'Lock a classical message with a padlock and test Eve against it.' },
 ]
 
 /** Switch between the two labs. Shared settings (Eve %, noise) are shown inside each lab. */

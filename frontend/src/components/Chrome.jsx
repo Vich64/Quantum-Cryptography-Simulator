@@ -5,7 +5,7 @@ import { Icon } from './Icons.jsx'
 import { GlowPhoton, Photon, sym } from './Photon.jsx'
 import { STATUS, pct } from './Simulator.jsx'
 
-export const AREA = { home: 'home', story: 'learn', missions: 'learn', quiz: 'learn', simulator: 'lab', eve: 'lab' }
+export const AREA = { home: 'home', story: 'learn', missions: 'learn', quiz: 'learn', simulator: 'lab', eve: 'lab', rsa: 'lab' }
 const AREAS = [
   { id: 'home', t: 'Home', ico: 'home' },
   { id: 'learn', t: 'Learn', ico: 'book' },

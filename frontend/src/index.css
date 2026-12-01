@@ -263,7 +263,7 @@ input[type="range"] { height: 22px; }
 .stop.here .dot { background: var(--ink-strong); border-color: var(--ink-strong); color: var(--photon); box-shadow: 0 0 0 4px var(--photon-soft); }
 .stop:disabled .dot { border-color: #AEB7D3; color: #8C92B4; }
 
-.labtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.labtabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .labtab { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--ink-strong); background: #fff; color: var(--ink); }
 .labtab b { display: block; color: var(--ink-strong); font-size: 16px; }
 .labtab .what, .labpick .what { display: block; font-size: 14px; color: var(--ink-soft); line-height: 1.35; }
