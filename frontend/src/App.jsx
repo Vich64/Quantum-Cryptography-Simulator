@@ -58,6 +58,7 @@ export default function App() {
 
   const setStar = (id, n) => setStars((s) => ({ ...s, [id]: Math.max(s[id] || 0, n) }))
   const totalStars = Object.values(stars).reduce((a, b) => a + b, 0)
+  const maxStars = 3 * (MISSIONS.length + 1) // 3 per mission, plus the Boss Quiz
   const unlocked = (i) => i === 0 || (stars[MISSIONS[i - 1].id] || 0) > 0
   const stops = learnStops({ stars, storyDone, unlocked })
   const currentStop = tab === 'story' ? 0 : tab === 'missions' ? 1 + mission : tab === 'quiz' ? stops.length - 1 : -1
@@ -87,7 +88,7 @@ export default function App() {
     setBusy(true)
     setError(null)
     try {
-      const body = { n_photons: Number(settings.nPhotons), eve_on: settings.eveOn, eve_percent: Number(settings.evePercent), check_percent: Number(settings.checkPercent), noise_percent: Number(settings.noisePercent), preset }
+      const body = { n_photons: settings.nPhotons, eve_on: settings.eveOn, eve_percent: settings.evePercent, check_percent: settings.checkPercent, noise_percent: settings.noisePercent, preset }
       if (settings.seed !== '') body.seed = Number(settings.seed)
       setRun(await runBB84(body))
       setStep(jumpTo)
@@ -105,7 +106,7 @@ export default function App() {
     setSweepBusy(true)
     setError(null)
     try {
-      setSweep(await runSweep(800, Number(settings.noisePercent)))
+      setSweep(await runSweep(800, settings.noisePercent))
     } catch (e) {
       setError(e.message)
     } finally {
@@ -142,9 +143,9 @@ export default function App() {
 
   return (
     <>
-      <TopBar area={AREA[tab]} onArea={goArea} totalStars={totalStars} />
+      <TopBar area={AREA[tab]} onArea={goArea} totalStars={totalStars} maxStars={maxStars} />
       <main className="wrap space-y-5 pt-5">
-        {tab === 'home' && <Home stops={stops} totalStars={totalStars} onGo={goStop} onLab={setTab} />}
+        {tab === 'home' && <Home stops={stops} totalStars={totalStars} maxStars={maxStars} onGo={goStop} onLab={setTab} />}
         {AREA[tab] === 'learn' && <LearnPath stops={stops} current={currentStop} onGo={goStop} />}
         {labTab && <LabTabs tab={tab} setTab={setTab} />}
         {/* Missions stay mounted so switching tabs doesn't lose a game in progress */}

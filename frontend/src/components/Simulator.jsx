@@ -172,10 +172,30 @@ export function SimScreen({ run, step, selected, onSelect }) {
   )
 }
 
+/* Controls shared by the Photon Lab and the Spy Lab: both edit the same settings. */
+export function PhotonsSlider({ settings, setSettings, hint }) {
+  return (
+    <label>
+      Photons Alice sends: <b className="text-[var(--ink-strong)]">{settings.nPhotons}</b>
+      <input type="range" min={8} max={256} step={8} value={settings.nPhotons}
+        onChange={(e) => setSettings({ ...settings, nPhotons: Number(e.target.value) })} className="w-full accent-[var(--ink-strong)]" />
+      {hint && <span className="block text-[13px] muted font-normal">{hint}</span>}
+    </label>
+  )
+}
+
+export function EveToggle({ settings, setSettings }) {
+  return (
+    <label className="flex items-center gap-2">
+      <input type="checkbox" checked={settings.eveOn} onChange={(e) => setSettings({ ...settings, eveOn: e.target.checked })} className="accent-[var(--eve)] w-4 h-4" />
+      Let Eve the spy listen
+    </label>
+  )
+}
+
 export function SimLeft({ settings, setSettings, run, step, setStep, busy, error, onRun, onOpenSpyLab }) {
   const s = STEPS[step]
   const eveNote = step === 2 && run?.eve_fraction > 0
-  const set = (k) => (e) => setSettings({ ...settings, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   return (
     <>
       <div>
@@ -206,20 +226,15 @@ export function SimLeft({ settings, setSettings, run, step, setStep, busy, error
       <button className="btn-ghost-dark self-start" disabled={busy} onClick={() => onRun({ preset: 'slide12', jumpTo: 1 })}
         title="The 8-photon example from the proposal (slide 12)"><Icon name="star" size={17} /> Easy 8-photon example</button>
       <div className="rule" />
-      <label>
-        Photons Alice sends: <b className="text-[var(--ink-strong)]">{settings.nPhotons}</b>
-        <input type="range" min={8} max={256} step={8} value={settings.nPhotons} onChange={set('nPhotons')} className="w-full accent-[var(--ink-strong)]" />
-      </label>
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={settings.eveOn} onChange={set('eveOn')} className="accent-[var(--eve)] w-4 h-4" />
-        Let Eve the spy listen
-      </label>
+      <PhotonsSlider settings={settings} setSettings={setSettings} />
+      <EveToggle settings={settings} setSettings={setSettings} />
       <details className="text-[14px]">
         <summary className="cursor-pointer muted font-semibold">Grown-up settings</summary>
         <div className="grid grid-cols-2 gap-3 mt-2">
           <label>
             Numbers to check
-            <select className="field w-full" value={settings.checkPercent} onChange={set('checkPercent')}>
+            <select className="field w-full" value={settings.checkPercent}
+              onChange={(e) => setSettings({ ...settings, checkPercent: Number(e.target.value) })}>
               <option value={10}>10% of kept</option>
               <option value={25}>25% of kept</option>
               <option value={50}>50% of kept</option>

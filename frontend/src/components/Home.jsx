@@ -85,7 +85,7 @@ export function LabTabs({ tab, setTab }) {
 
 /* ---------- Home ---------- */
 
-export function Home({ stops, totalStars, onGo, onLab }) {
+export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
   const done = stops.filter((s) => s.done).length
   const next = nextStop(stops)
   const fresh = done === 0
@@ -118,7 +118,7 @@ export function Home({ stops, totalStars, onGo, onLab }) {
           <div className="space-y-2">
             <div className="flex items-baseline justify-between text-[13px]">
               <span className="muted">{finished ? 'All done. Great work!' : fresh ? 'Start here if you are new' : `Up next: ${next.label}`}</span>
-              <span className="tabular-nums muted">{done} of {stops.length} done · <span className="stars"><Icon name="star" fill size={14} className="on" /></span> {totalStars} / 15</span>
+              <span className="tabular-nums muted">{done} of {stops.length} done · <span className="stars"><Icon name="star" fill size={14} className="on" /></span> {totalStars} / {maxStars}</span>
             </div>
             <PathBar done={done} total={stops.length} />
             <Stops stops={stops} current={-1} onGo={onGo} />
