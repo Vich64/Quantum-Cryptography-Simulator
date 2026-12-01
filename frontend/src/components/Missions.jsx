@@ -5,6 +5,7 @@ import { byteHex, lockMessage, toBytes } from '../otp.js'
 import { Avatar, Bubble, Celebrate, Glasses, GlassTag, Mystery, Stars } from './Characters.jsx'
 import { Stage } from './Chrome.jsx'
 import { Photon } from './Photon.jsx'
+import { mission1Stars, mission2Stars } from '../rules.js'
 
 export const MISSIONS = [
   { id: 'm1', title: 'Read the light sticks', desc: 'Learn the magic glasses and see what happens with the wrong ones.' },
@@ -15,7 +16,6 @@ export const MISSIONS = [
 
 const coin = () => (Math.random() < 0.5 ? 0 : 1)
 const randFilter = () => (Math.random() < 0.5 ? '+' : 'x')
-const starsFor = (mistakes) => (mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1)
 
 /* ---------------- shared bits ---------------- */
 
@@ -110,7 +110,7 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
   const finish = () => {
-    const s = score === 6 ? 3 : score >= 4 ? 2 : 1
+    const s = mission1Stars(score)
     setStars(s); onDone(s); setPhase('done')
   }
 
@@ -219,7 +219,7 @@ function Mission2({ head, tablet, onDone, onNext, onReplay, onLab }) {
     if (checked) return
     setTapped((t) => { const n = new Set(t); if (n.has(i)) n.delete(i); else n.add(i); return n })
   }
-  const check = () => { setChecked(true); setStars(starsFor(mistakes)) }
+  const check = () => { setChecked(true); setStars(mission2Stars(mistakes)) }
   const finish = () => { onDone(stars); setPhase('done') }
 
   const cellCls = (i) => {

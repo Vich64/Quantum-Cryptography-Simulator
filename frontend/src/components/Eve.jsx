@@ -2,21 +2,13 @@ import { Fragment } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Bubble } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
+import { cleverEvePercent, expectedQber, QBER_LIMIT as LIMIT } from '../rules.js'
 import { ErrorMeter, pct } from './Simulator.jsx'
 
 const axis = { fontSize: 12, fill: '#5B5F86' }
 const INK = '#16133A'
 const GRID = '#E3E8F4'
 const asPct = (v) => `${Math.round(v * 100)}%`
-const LIMIT = 0.11
-
-// Most Eve can read and still stay under the 11% line, given the channel noise p.
-// errors = e(1 - p) + (1 - e)p with e = f/4  =>  f = 4(0.11 - p) / (1 - 2p)
-export function cleverEvePercent(noisePercent = 0) {
-  const p = noisePercent / 100
-  const f = Math.max(0, Math.min(1, (4 * (LIMIT - p)) / (1 - 2 * p)))
-  return Math.floor((f * 100) / 5) * 5 // the slider moves in steps of 5
-}
 
 /* ---------- The 4 steps ---------- */
 export const SPY_STEPS = [
@@ -75,8 +67,7 @@ function GrownUps({ children }) {
 function Preview({ settings }) {
   const f = settings.eveOn ? settings.evePercent / 100 : 0
   const p = settings.noisePercent / 100
-  const e = f / 4
-  const expected = e * (1 - p) + (1 - e) * p
+  const expected = expectedQber(f, p)
   const tile = (k, v) => (
     <div className="panel p-3 text-center">
       <div className="text-[12px] muted">{k}</div>

@@ -1,5 +1,6 @@
 import { Icon } from './Icons.jsx'
 import { Bubble, Celebrate } from './Characters.jsx'
+import { quizStars } from '../rules.js'
 
 export const QUESTIONS = [
   {
@@ -33,8 +34,6 @@ export const QUESTIONS = [
     why: 'Scientists proved in 1982 that an unknown photon cannot be copied. So Eve must look at the real one, and that leaves mistakes.',
   },
 ]
-
-export const quizStars = (score) => (score === 5 ? 3 : score >= 3 ? 2 : 1)
 
 export function QuizScreen({ quiz, setQuiz }) {
   const { index, answers } = quiz
