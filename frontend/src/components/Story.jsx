@@ -172,10 +172,10 @@ export function StoryLeft({ page, setPage, onStart }) {
         <h1>{p.title}</h1>
       </div>
       <div key={page} className="pop"><Bubble who={p.who}>{p.say}</Bubble></div>
-      <div className="flex gap-1.5 mt-1" aria-label="Story pages">
+      <div className="segs mt-1" aria-label="Story pages">
         {PAGES.map((x, i) => (
           <button key={i} aria-label={`Page ${i + 1}: ${x.title}`} onClick={() => setPage(i)}
-            className="h-2.5 flex-1 rounded-full border-0 p-0" style={{ background: i === page ? 'var(--ink-strong)' : i < page ? 'var(--photon)' : '#fff', border: '2px solid var(--ink-strong)' }} />
+            aria-current={i === page ? 'step' : undefined} className={i === page ? 'on' : i < page ? 'past' : ''} />
         ))}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
