@@ -1,6 +1,7 @@
 import { Avatar, Bubble, Glasses } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
 import { Photon } from './Photon.jsx'
+import { BAD } from '../colors.js'
 
 const PAGES = [
   {
@@ -70,7 +71,7 @@ function Scene({ page }) {
         <div className="text-center">
           <div className="flex justify-center gap-5 mt-4">
             {[['+', 0], ['+', 1], ['x', 0], ['x', 1]].map(([f, b]) => (
-              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} color="#16133A" width={5} /></div>
+              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} width={5} /></div>
             ))}
           </div>
           <p className="mt-5 text-[13px] max-w-sm mx-auto">Up-and-down, side-to-side, or slanted one of two ways: <b>which way it points</b> tells you the number.</p>
@@ -113,7 +114,7 @@ function Scene({ page }) {
             <Arrow />
             <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess!</div></div>
             <Arrow />
-            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color="#E0344B" width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
+            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color={BAD} width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
             <Arrow />
             <div className="text-center"><Avatar who="bob" size={46} /><div><Glasses filter="+" size={40} label={false} /></div><div className="text-[11px]">reads 0 or 1</div></div>
           </div>
@@ -141,7 +142,7 @@ function Scene({ page }) {
           </table>
           <h3>Old lock vs quantum lock</h3>
           <table className="w-full border-collapse">
-            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--cyan)]">Quantum (BB84)</th></tr></thead>
+            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--plus)]">Quantum (BB84)</th></tr></thead>
             <tbody>
               {[
                 ['Safe because…', 'a maths puzzle is hard', 'the laws of physics'],
@@ -171,16 +172,16 @@ export function StoryLeft({ page, setPage, onStart }) {
         <h1>{p.title}</h1>
       </div>
       <div key={page} className="pop"><Bubble who={p.who}>{p.say}</Bubble></div>
-      <div className="flex gap-1.5 mt-1" aria-label="Story pages">
+      <div className="segs mt-1" aria-label="Story pages">
         {PAGES.map((x, i) => (
           <button key={i} aria-label={`Page ${i + 1}: ${x.title}`} onClick={() => setPage(i)}
-            className="h-2.5 flex-1 rounded-full border-0 p-0" style={{ background: i === page ? 'var(--ink-strong)' : i < page ? 'var(--photon)' : '#fff', border: '2px solid var(--ink-strong)' }} />
+            aria-current={i === page ? 'step' : undefined} className={i === page ? 'on' : i < page ? 'past' : ''} />
         ))}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
         {last
-          ? <button className="pill" onClick={onStart}>Start <span className="hl">Mission 1</span>!</button>
-          : <button className="pill" onClick={() => setPage(page + 1)}>Next <span className="hl">page</span> <Icon name="right" size={18} strokeWidth={2.6} /></button>}
+          ? <button className="pill" onClick={onStart}>Start Mission 1!</button>
+          : <button className="pill" onClick={() => setPage(page + 1)}>Next page <Icon name="right" size={18} strokeWidth={2.6} /></button>}
         {page > 0 && <button className="btn-ghost-dark" onClick={() => setPage(page - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>}
         {!last && <button className="btn-ghost-dark" onClick={onStart}>Skip to the game</button>}
       </div>
