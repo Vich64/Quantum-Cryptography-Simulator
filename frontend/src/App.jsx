@@ -150,7 +150,7 @@ export default function App() {
         {/* Missions stay mounted so switching tabs doesn't lose a game in progress */}
         <div hidden={tab !== 'missions'}>
           <Missions mission={mission} setMission={setMission} stars={stars} setStar={setStar}
-            totalStars={totalStars} onQuiz={() => setTab('quiz')} onLab={tryInLab} />
+            onQuiz={() => setTab('quiz')} onLab={tryInLab} />
         </div>
         {v && <Stage left={v.left} screen={v.screen} tablet={labTab ? <StatusTablet run={run} revealed={revealed} health={health} /> : null} />}
         {showInspector && (

@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Icon } from './Icons.jsx'
 import { sym } from './Photon.jsx'
 
-export const NAMES = { alice: 'Alice', bob: 'Bob', eve: 'Eve the spy' }
+const NAMES = { alice: 'Alice', bob: 'Bob', eve: 'Eve the spy' }
 
 const INK = '#16133A'
 const line = { stroke: INK, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }
@@ -113,7 +113,7 @@ export function Bubble({ who, children, size = 48 }) {
   )
 }
 
-export const GLASS_COLOR = { '+': '#2F6BFF', x: '#FF6A3D' }
+const GLASS_COLOR = { '+': '#2F6BFF', x: '#FF6A3D' }
 
 /** Magic glasses: "+" glasses (blue) and "×" glasses (orange). Scientists call them filters or bases. */
 export function Glasses({ filter, size = 44, label = true }) {

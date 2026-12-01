@@ -111,9 +111,8 @@ def circuit(
     bob_filter: Literal["+", "x"] = Query(...),
     eve_filter: Literal["+", "x"] | None = Query(None),
 ):
-    to_basis = {"+": 0, "x": 1}
     text = bb84.circuit_text(
-        alice_bit, to_basis[alice_filter], to_basis[bob_filter], to_basis[eve_filter] if eve_filter else None
+        alice_bit, TO_BASIS[alice_filter], TO_BASIS[bob_filter], TO_BASIS[eve_filter] if eve_filter else None
     )
     return {"circuit": text}
 

@@ -125,7 +125,7 @@ export function Home({ stops, totalStars, onGo, onLab }) {
           </div>
           <div>
             <button className="pill" onClick={() => onGo(next)}>
-              {fresh ? <>Start the <span className="hl">story</span> <Icon name="right" size={18} strokeWidth={2.6} /></> : finished ? <>Read the <span className="hl">story</span> again</> : <>Continue: <span className="hl">{next.label}</span> <Icon name="right" size={18} strokeWidth={2.6} /></>}
+              {fresh ? <>Start the story <Icon name="right" size={18} strokeWidth={2.6} /></> : finished ? <>Read the story again</> : <>Continue: {next.label} <Icon name="right" size={18} strokeWidth={2.6} /></>}
             </button>
           </div>
         </section>
