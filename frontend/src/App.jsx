@@ -153,7 +153,7 @@ export default function App() {
           <Missions mission={mission} setMission={setMission} stars={stars} setStar={setStar}
             onQuiz={() => setTab('quiz')} onLab={tryInLab} />
         </div>
-        {v && <Stage left={v.left} screen={v.screen} tablet={labTab ? <StatusTablet run={run} revealed={revealed} health={health} /> : null} />}
+        {v && <Stage left={v.left} screen={v.screen} tablet={labTab ? <StatusTablet run={run} revealed={revealed} healthError={healthError} /> : null} />}
         {showInspector && (
           <Inspector run={run} index={selected} step={tab === 'eve' ? 5 : step} onClose={() => setSelected(null)}
             hint={tab === 'eve' ? 'Tap another square in the spy map to follow a different photon.' : 'Tap any column in the photon table to follow another photon.'} />

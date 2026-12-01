@@ -49,8 +49,8 @@ export function Stage({ left, screen, tablet }) {
   )
 }
 
-export function StatusTablet({ run, revealed, health }) {
-  if (!run) return <div className="text-[13px] muted">No photons sent yet. {health ? '' : <span className="text-[var(--bad)]">The simulator backend is offline.</span>}</div>
+export function StatusTablet({ run, revealed, healthError }) {
+  if (!run) return <div className="text-[13px] muted">No photons sent yet. {healthError && <span className="text-[var(--bad)]">The simulator backend is offline.</span>}</div>
   const cell = (k, v) => <div className="bg-[var(--tint)] rounded-lg px-2 py-1.5 text-center"><div className="text-[11px] muted">{k}</div><div className="font-extrabold text-[var(--ink-strong)]">{v}</div></div>
   return (
     <div>
