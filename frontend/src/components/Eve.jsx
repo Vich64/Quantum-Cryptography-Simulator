@@ -432,7 +432,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
   return (
     <>
       <div>
-        <div className="text-[13px] text-[var(--ink-soft)]" aria-live="polite">Spy Lab · Step {step} of 4: {s.short}</div>
+        <div className="sr-only" aria-live="polite">Step {step} of 4: {s.short}</div>
         <h2>{s.title}</h2>
       </div>
       <StepDots step={step} setStep={setStep} run={run} />

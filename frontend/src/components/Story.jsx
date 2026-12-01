@@ -168,7 +168,6 @@ export function StoryLeft({ page, setPage, onStart }) {
   return (
     <>
       <div>
-        <div className="text-[12px] text-[var(--ink-soft)]">Story · page {page + 1} of {PAGES.length}</div>
         <h1>{p.title}</h1>
       </div>
       <div key={page} className="pop"><Bubble who={p.who}>{p.say}</Bubble></div>

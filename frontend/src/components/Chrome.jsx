@@ -124,10 +124,10 @@ export function Inspector({ run, index, step, onClose, hint }) {
 export function Footer({ health, healthError }) {
   return (
     <footer className="wrap py-8 text-center text-[13px] muted">
-      Team 6 · Group 2 Software Engineer · CADT Quantum Computing ·{' '}
-      {health
-        ? <span className="text-[var(--good)]">Simulator online (Qiskit {health.qiskit})</span>
-        : <span className="text-[var(--bad)]">{healthError || 'Checking simulator…'}</span>}
+      Team 6, Group 2 (Software Engineering), CADT Quantum Computing.{' '}
+      {healthError
+        ? <span className="text-[var(--bad)]">{healthError}</span>
+        : health && <>Simulated with Qiskit {health.qiskit}.</>}
     </footer>
   )
 }

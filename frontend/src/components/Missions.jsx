@@ -24,7 +24,7 @@ const randFilter = () => (Math.random() < 0.5 ? '+' : 'x')
 function MissionHead({ index }) {
   return (
     <div>
-      <div className="text-[12px] text-[var(--ink-soft)]">Mission {index + 1} of {MISSIONS.length}</div>
+      <div className="text-[12px] text-[var(--ink-soft)]">Mission {index + 1}</div>
       <h2>{MISSIONS[index].title}</h2>
     </div>
   )
@@ -124,7 +124,7 @@ function Mission1({ head, tablet, onDone, onNext, onReplay }) {
     </>)
     screen = (<div className="screen-pad pop"><h3 className="text-center">Cheat sheet: what the sticks mean</h3><CheatSheet /><p className="text-center text-[12px] muted mt-3">+ glasses read the straight sticks. × glasses read the slanted sticks.</p></div>)
   } else if (phase === 'rounds') {
-    status = `Stick ${r + 1} of 6 · ${score} right`
+    status = `Stick ${r + 1} of 6, ${score} right`
     left = (<>
       <Bubble who="bob">Help me read Alice's sticks! Which <b>number</b> is this one? Peek at the cheat sheet if you forget.</Bubble>
       <CheatSheet small />
@@ -384,7 +384,7 @@ function Mission3({ head, tablet, onDone, onNext, onReplay, onLab }) {
   const rule = <div className="note warn"><Icon name="search" size={18} /> <b>Detective rule:</b> if more than <b>1 in every 10</b> checked numbers are different, a spy was listening.</div>
 
   let left, screen
-  const status = phase === 'done' ? 'Done!' : `Case ${round + 1} of ${CASES} · ${right} solved`
+  const status = phase === 'done' ? 'Done' : `Case ${round + 1} of ${CASES}, ${right} solved`
   if (phase === 'send') {
     left = (<>
       <Bubble who="bob">Detective, we need you! Alice will send me <b>{N3} photons</b>. Maybe Eve is hiding in the middle, maybe not. You'll find out from the <b>mistakes</b>.</Bubble>
