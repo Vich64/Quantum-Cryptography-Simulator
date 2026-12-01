@@ -100,9 +100,9 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
         <h2>Beat the Boss Quiz</h2>
       </div>
       <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>!</Bubble>
-      <div className="flex gap-1.5" aria-label="Progress">
+      <div className="segs" aria-label="Progress">
         {QUESTIONS.map((q, i) => (
-          <span key={i} className="h-3 flex-1 rounded-full" style={{ background: answers[i] == null ? '#fff' : answers[i] === q.answer ? 'var(--good)' : 'var(--bad)', border: '2px solid var(--ink-strong)' }} />
+          <span key={i} className={answers[i] == null ? '' : answers[i] === q.answer ? 'good' : 'bad'} />
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">

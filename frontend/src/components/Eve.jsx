@@ -22,13 +22,13 @@ const needsRun = (id) => id === 2 || id === 3
 function StepDots({ step, setStep, run }) {
   return (
     <nav aria-label="Spy Lab steps">
-      <ol className="stepdots">
+      <ol className="stops">
         {SPY_STEPS.map((s) => {
           const here = s.id === step
           const locked = needsRun(s.id) && !run
           return (
             <li key={s.id}>
-              <button type="button" className={`stepdot ${here ? 'here' : ''}`} aria-current={here ? 'step' : undefined}
+              <button type="button" className={`stop ${here ? 'here' : ''}`} aria-current={here ? 'step' : undefined}
                 disabled={locked} title={locked ? 'Send photons first' : undefined} onClick={() => setStep(s.id)}>
                 <span className="dot" aria-hidden>{s.id}</span>
                 <span className="lbl">{s.short}</span>
