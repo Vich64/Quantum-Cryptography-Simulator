@@ -68,6 +68,7 @@ const LABS = [
   { id: 'simulator', name: 'Photon Lab', icon: 'photon', what: 'Send photons and watch the key appear, one step at a time.' },
   { id: 'eve', name: 'Spy Lab', icon: 'spy', what: 'Let Eve listen and see how Alice and Bob catch her.' },
   { id: 'rsa', name: 'RSA Lab', icon: 'lock', what: 'Lock a classical message with a padlock and test Eve against it.' },
+  { id: 'comparison', name: 'Classical vs Quantum', icon: 'swap', what: 'Compare RSA and BB84, and see what Bob and Eve learn.' },
 ]
 
 /** Switch between the labs. Shared settings (Eve %, noise) are shown inside each lab. */
