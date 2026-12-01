@@ -2,24 +2,16 @@ import { Fragment } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Bubble } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
-import { ErrorMeter, pct } from './Simulator.jsx'
+import { BAD, GOOD, INK, INK_SOFT } from '../colors.js'
+import { cleverEvePercent, expectedQber, QBER_LIMIT as LIMIT } from '../rules.js'
+import { ErrorMeter, EveToggle, PhotonsSlider, pct } from './Simulator.jsx'
 
-const axis = { fontSize: 12, fill: '#5B5F86' }
-const INK = '#16133A'
+const axis = { fontSize: 12, fill: INK_SOFT }
 const GRID = '#E3E8F4'
 const asPct = (v) => `${Math.round(v * 100)}%`
-const LIMIT = 0.11
-
-// Most Eve can read and still stay under the 11% line, given the channel noise p.
-// errors = e(1 - p) + (1 - e)p with e = f/4  =>  f = 4(0.11 - p) / (1 - 2p)
-export function cleverEvePercent(noisePercent = 0) {
-  const p = noisePercent / 100
-  const f = Math.max(0, Math.min(1, (4 * (LIMIT - p)) / (1 - 2 * p)))
-  return Math.floor((f * 100) / 5) * 5 // the slider moves in steps of 5
-}
 
 /* ---------- The 4 steps ---------- */
-export const SPY_STEPS = [
+const SPY_STEPS = [
   { id: 1, short: 'Set up', title: 'How does Eve get caught?' },
   { id: 2, short: 'Verdict', title: 'Did Alice and Bob spot her?' },
   { id: 3, short: 'Spy map', title: 'Where was Eve?' },
@@ -30,13 +22,13 @@ const needsRun = (id) => id === 2 || id === 3
 function StepDots({ step, setStep, run }) {
   return (
     <nav aria-label="Spy Lab steps">
-      <ol className="stepdots">
+      <ol className="stops">
         {SPY_STEPS.map((s) => {
           const here = s.id === step
           const locked = needsRun(s.id) && !run
           return (
             <li key={s.id}>
-              <button type="button" className={`stepdot ${here ? 'here' : ''}`} aria-current={here ? 'step' : undefined}
+              <button type="button" className={`stop ${here ? 'here' : ''}`} aria-current={here ? 'step' : undefined}
                 disabled={locked} title={locked ? 'Send photons first' : undefined} onClick={() => setStep(s.id)}>
                 <span className="dot" aria-hidden>{s.id}</span>
                 <span className="lbl">{s.short}</span>
@@ -56,7 +48,7 @@ function StepNav({ step, setStep: go }) {
     <div className="flex flex-wrap items-center gap-3">
       {next
         ? <button className="pill" onClick={() => go(step + 1)}>Next: {next.short} <Icon name="right" size={18} strokeWidth={2.6} /></button>
-        : <button className="pill" onClick={() => go(1)}>Try new <span className="hl">settings</span></button>}
+        : <button className="pill" onClick={() => go(1)}>Try new settings</button>}
       <button className="btn-ghost-dark" onClick={() => go(step - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>
     </div>
   )
@@ -75,8 +67,7 @@ function GrownUps({ children }) {
 function Preview({ settings }) {
   const f = settings.eveOn ? settings.evePercent / 100 : 0
   const p = settings.noisePercent / 100
-  const e = f / 4
-  const expected = e * (1 - p) + (1 - e) * p
+  const expected = expectedQber(f, p)
   const tile = (k, v) => (
     <div className="panel p-3 text-center">
       <div className="text-[12px] muted">{k}</div>
@@ -139,12 +130,12 @@ function MistakeBars({ run }) {
       </p>
       <ResponsiveContainer width="100%" height={130}>
         <BarChart data={bars} layout="vertical" margin={{ top: 16, right: 24, bottom: 0, left: 4 }}>
-          <XAxis type="number" domain={[0, 0.5]} tickFormatter={asPct} tick={axis} ticks={[0, 0.11, 0.25, 0.5]} />
+          <XAxis type="number" domain={[0, 0.5]} tickFormatter={asPct} tick={axis} ticks={[0, LIMIT, 0.25, 0.5]} />
           <YAxis type="category" dataKey="name" width={130} tick={axis} />
           <Tooltip formatter={(v) => pct(v, 1)} />
           <ReferenceLine x={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line 11%', position: 'top', fontSize: 12, fill: INK }} />
           <Bar dataKey="v" name="Mistakes" radius={[0, 4, 4, 0]} barSize={22} label={{ position: 'right', formatter: (v) => pct(v), fontSize: 13, fontWeight: 700, fill: INK }} stroke={INK} strokeWidth={2}>
-            {bars.map((b, i) => <Cell key={i} fill={b.v > LIMIT ? '#E0344B' : '#0E9F6E'} />)}
+            {bars.map((b, i) => <Cell key={i} fill={b.v > LIMIT ? BAD : GOOD} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -236,11 +227,11 @@ function VerdictStep({ run }) {
 
 /* ---------- Step 3: spy map, one cell per kept photon ---------- */
 const KINDS = {
-  caught: { label: 'Eve touched it: mistake caught in a checked number', bg: '#E0344B', fg: '#fff', border: '#E0344B' },
-  theory: { label: 'Eve touched it: mistake hiding in the key', bg: '#FDE4E7', fg: '#7A1022', border: '#E0344B' },
-  hidden: { label: 'Eve touched it: no mistake (right glasses, or Bob got lucky)', bg: '#F3EAFD', fg: '#4B1785', border: '#8B3DDB' },
-  noise: { label: 'Eve never touched it, but noise made a mistake', bg: '#FFF0D1', fg: '#5E3700', border: '#E08A00' },
-  clean: { label: 'Eve never touched it', bg: '#F3F5FB', fg: '#5B5F86', border: '#D3DAEC' },
+  caught: { label: 'Eve touched it: mistake caught in a checked number', bg: 'var(--bad)', fg: '#fff', border: 'var(--bad)' },
+  theory: { label: 'Eve touched it: mistake hiding in the key', bg: 'var(--bad-soft)', fg: '#7A1022', border: 'var(--bad)' },
+  hidden: { label: 'Eve touched it: no mistake (right glasses, or Bob got lucky)', bg: 'var(--eve-soft)', fg: '#4B1785', border: 'var(--eve)' },
+  noise: { label: 'Eve never touched it, but noise made a mistake', bg: 'var(--check-soft)', fg: '#5E3700', border: 'var(--check)' },
+  clean: { label: 'Eve never touched it', bg: 'var(--tint)', fg: 'var(--ink-soft)', border: 'var(--line)' },
 }
 function kindOf(p) {
   if (p.eve_read) return p.error ? (p.is_check ? 'caught' : 'theory') : 'hidden'
@@ -334,7 +325,7 @@ function DetectionChart({ run }) {
       <ResponsiveContainer width="100%" height={210}>
         <LineChart data={data} margin={{ top: 16, right: 16, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey="n" tick={axis} type="number" domain={[0, maxN]} label={{ value: 'numbers checked', position: 'insideBottomRight', offset: -2, fontSize: 12, fill: '#5B5F86' }} />
+          <XAxis dataKey="n" tick={axis} type="number" domain={[0, maxN]} label={{ value: 'numbers checked', position: 'insideBottomRight', offset: -2, fontSize: 12, fill: INK_SOFT }} />
           <YAxis domain={[0, 1]} tickFormatter={asPct} tick={axis} ticks={[0, 0.5, 1]} />
           <Tooltip formatter={(v) => pct(v, 0)} labelFormatter={(l) => `${l} numbers checked`} />
           <Legend wrapperStyle={{ fontSize: 12 }} itemSorter="dataKey" />
@@ -360,18 +351,18 @@ function Sweep({ sweep, sweepBusy, onSweep }) {
     <div>
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
         <h3>The more Eve peeks, the more mistakes</h3>
-        <button className="btn-cyan" disabled={sweepBusy} onClick={onSweep}>{sweepBusy ? 'Running…' : sweep ? 'Run again' : 'Try 0% → 100%'}</button>
+        <button className="btn-dark" disabled={sweepBusy} onClick={onSweep}>{sweepBusy ? 'Running…' : sweep ? 'Run again' : 'Try 0% → 100%'}</button>
       </div>
       {sweep ? (
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={sweep.points} margin={{ top: 8, right: 16, bottom: 0, left: -12 }}>
             <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis dataKey="eve_percent" tickFormatter={(v) => `${v}%`} tick={axis} />
-            <YAxis domain={[0, 0.35]} tickFormatter={asPct} tick={axis} ticks={[0, 0.11, 0.25]} />
+            <YAxis domain={[0, 0.35]} tickFormatter={asPct} tick={axis} ticks={[0, LIMIT, 0.25]} />
             <Tooltip formatter={(v) => pct(v, 1)} labelFormatter={(l) => `Eve peeks at ${l}%`} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <ReferenceLine y={LIMIT} stroke={INK} strokeWidth={2} strokeDasharray="4 3" label={{ value: 'spy line', position: 'insideTopLeft', fontSize: 12, fill: INK }} />
-            <Line type="linear" dataKey="theory" name={sweep.noise_fraction > 0 ? `What the maths predicts (with ${pct(sweep.noise_fraction)} noise)` : 'What the maths predicts'} stroke="#5B5F86" strokeDasharray="5 4" strokeWidth={2} dot={false} />
+            <Line type="linear" dataKey="theory" name={sweep.noise_fraction > 0 ? `What the maths predicts (with ${pct(sweep.noise_fraction)} noise)` : 'What the maths predicts'} stroke={INK_SOFT} strokeDasharray="5 4" strokeWidth={2} dot={false} />
             <Line type="monotone" dataKey="measured" name={`Qiskit simulation (${sweep.n_photons} photons each)`} stroke="#6A1FC2" strokeWidth={2} dot={{ r: 4, stroke: '#fff', strokeWidth: 2 }} />
           </LineChart>
         </ResponsiveContainer>
@@ -449,10 +440,7 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
       {step === 1 && (
         <>
           <Bubble who="eve">To steal a number I must look at the photon before Bob. I don't know Alice's glasses, so I <b>guess</b>. When I guess wrong, I <b>bend the stick</b>!</Bubble>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={settings.eveOn} onChange={(e) => setSettings({ ...settings, eveOn: e.target.checked })} className="accent-[var(--eve)] w-4 h-4" />
-            Let Eve the spy listen
-          </label>
+          <EveToggle settings={settings} setSettings={setSettings} />
           <label className={settings.eveOn ? '' : 'opacity-50'}>
             Eve peeks at <b className="text-[var(--ink-strong)]">{settings.evePercent}%</b> of photons
             <input type="range" min={0} max={100} step={5} disabled={!settings.eveOn} value={settings.evePercent}
@@ -471,15 +459,10 @@ export function EveLeft({ step, setStep, settings, setSettings, busy, error, onR
               onChange={(e) => setSettings({ ...settings, noisePercent: Number(e.target.value) })} className="w-full accent-[var(--check)]" />
             <span className="block text-[13px] muted font-normal">Real cables wobble a bit. Alice and Bob can't tell noise from Eve.</span>
           </label>
-          <label>
-            Photons Alice sends: <b className="text-[var(--ink-strong)]">{settings.nPhotons}</b>
-            <input type="range" min={8} max={256} step={8} value={settings.nPhotons}
-              onChange={(e) => setSettings({ ...settings, nPhotons: Number(e.target.value) })} className="w-full accent-[var(--ink-strong)]" />
-            <span className="block text-[13px] muted font-normal">With only a few photons Eve can get lucky. Try 128 or more.</span>
-          </label>
+          <PhotonsSlider settings={settings} setSettings={setSettings} hint="With only a few photons Eve can get lucky. Try 128 or more." />
           {error && <div className="note bad" role="alert">{error}</div>}
           <div className="flex flex-wrap items-center gap-3">
-            <button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send <span className="hl">photons</span></>}</button>
+            <button className="pill" disabled={busy} onClick={send}>{busy ? 'Sending…' : <>Send photons</>}</button>
             {run && <button className="btn-ghost-dark" onClick={() => setStep(2)}>See last result <Icon name="right" size={18} strokeWidth={2.6} /></button>}
           </div>
         </>

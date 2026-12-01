@@ -2,9 +2,9 @@ import { useId } from 'react'
 import { Icon } from './Icons.jsx'
 import { sym } from './Photon.jsx'
 
-export const NAMES = { alice: 'Alice', bob: 'Bob', eve: 'Eve the spy' }
+const NAMES = { alice: 'Alice', bob: 'Bob', eve: 'Eve the spy' }
 
-const INK = '#16133A'
+import { CROSS, CROSS_SOFT, EVE, INK, PHOTON, PLUS, PLUS_SOFT } from '../colors.js'
 const line = { stroke: INK, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }
 
 /** Eyes with a tiny shine, so faces look alive even at 40px. */
@@ -30,12 +30,12 @@ function Alice() {
   return (
     <>
       <path d="M16.5 35 Q13.5 17 32 14.5 Q50.5 17 47.5 35 L48.5 47 Q32 53 15.5 47 Z" fill={hair} {...line} />
-      <path d="M6 66 Q7 49 32 48 Q57 49 58 66 Z" fill="#2F6BFF" {...line} />
+      <path d="M6 66 Q7 49 32 48 Q57 49 58 66 Z" fill={PLUS} {...line} />
       <path d="M25 48.3 L32 56 L39 48.3" fill="#fff" {...line} />
       <path d="M28.5 40 v9 h7 v-9" fill={skin} {...line} />
       <ellipse cx="32" cy="30.5" rx="11.5" ry="12.5" fill={skin} {...line} />
       <path d="M20.3 30 Q19 16.5 32 16.5 Q45 16.5 43.7 30 Q41 23.5 35 23 Q34 25.5 29.5 26 Q31 23.5 30 22.5 Q24 24 20.3 30 Z" fill={hair} {...line} />
-      <g transform="rotate(-28 40.5 19.5)"><rect x="36.5" y="17.5" width="8" height="4" rx="2" fill="#FFC83D" stroke={INK} strokeWidth="1.6" /></g>
+      <g transform="rotate(-28 40.5 19.5)"><rect x="36.5" y="17.5" width="8" height="4" rx="2" fill={PHOTON} stroke={INK} strokeWidth="1.6" /></g>
       <Eyes /><Cheeks />
       <path d="M28.6 36.3 Q32 39.4 35.4 36.3" fill="none" {...line} strokeWidth="1.8" />
     </>
@@ -47,7 +47,7 @@ function Bob() {
   const skin = '#C98B5E', hair = '#2A1C14'
   return (
     <>
-      <path d="M6 66 Q7 49 32 48 Q57 49 58 66 Z" fill="#FF6A3D" {...line} />
+      <path d="M6 66 Q7 49 32 48 Q57 49 58 66 Z" fill={CROSS} {...line} />
       <path d="M19 51 Q21 43.5 32 43.5 Q43 43.5 45 51 Q39 47.5 32 47.5 Q25 47.5 19 51 Z" fill="#E2552C" {...line} />
       <path d="M29 49 v6.5 M35 49 v6.5" fill="none" {...line} strokeWidth="1.6" />
       <circle cx="29" cy="56.5" r="1.2" fill="#fff" stroke={INK} strokeWidth="1.2" /><circle cx="35" cy="56.5" r="1.2" fill="#fff" stroke={INK} strokeWidth="1.2" />
@@ -68,7 +68,7 @@ function Eve() {
   return (
     <>
       <path d="M6 66 Q7 49 32 48 Q57 49 58 66 Z" fill="#6A1FC2" {...line} />
-      <path d="M11.5 52 Q9.5 17 32 11.5 Q54.5 17 52.5 52 Q43 47 32 47 Q21 47 11.5 52 Z" fill="#8B3DDB" {...line} />
+      <path d="M11.5 52 Q9.5 17 32 11.5 Q54.5 17 52.5 52 Q43 47 32 47 Q21 47 11.5 52 Z" fill={EVE} {...line} />
       <ellipse cx="32" cy="32.5" rx="14" ry="15" fill="#3A0E70" />
       <ellipse cx="32" cy="32.5" rx="10.8" ry="11.8" fill={skin} {...line} />
       <path d="M21.3 30 Q22.5 20.5 32 20.5 Q41.5 20.5 42.7 30 Q38 25.5 33 26.5 Q28 24 21.3 30 Z" fill="#2E0A5C" {...line} />
@@ -81,8 +81,8 @@ function Eve() {
 }
 
 const LOOK = {
-  alice: { bg: '#E4ECFF', Face: Alice },
-  bob: { bg: '#FFE7DE', Face: Bob },
+  alice: { bg: PLUS_SOFT, Face: Alice },
+  bob: { bg: CROSS_SOFT, Face: Bob },
   eve: { bg: '#2A2152', Face: Eve },
 }
 
@@ -113,7 +113,7 @@ export function Bubble({ who, children, size = 48 }) {
   )
 }
 
-export const GLASS_COLOR = { '+': '#2F6BFF', x: '#FF6A3D' }
+const GLASS_COLOR = { '+': PLUS, x: CROSS }
 
 /** Magic glasses: "+" glasses (blue) and "×" glasses (orange). Scientists call them filters or bases. */
 export function Glasses({ filter, size = 44, label = true }) {

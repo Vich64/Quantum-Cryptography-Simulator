@@ -1,7 +1,10 @@
 import { Icon } from './Icons.jsx'
 import { Bubble, Celebrate } from './Characters.jsx'
+import { quizStars } from '../rules.js'
 
-export const QUESTIONS = [
+const scoreOf = (answers) => QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+
+const QUESTIONS = [
   {
     q: 'Why does Eve make mistakes appear?',
     options: ['When she guesses the wrong glasses, she bends the light stick', 'Photons get tired when someone looks at them', 'She copies the photons perfectly', "Bob's computer sees her name"],
@@ -34,12 +37,10 @@ export const QUESTIONS = [
   },
 ]
 
-export const quizStars = (score) => (score === 5 ? 3 : score >= 3 ? 2 : 1)
-
 export function QuizScreen({ quiz, setQuiz }) {
   const { index, answers } = quiz
   if (index >= QUESTIONS.length) {
-    const score = QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+    const score = scoreOf(answers)
     return (
       <div className="screen-pad">
         <Celebrate stars={quizStars(score)} title={`Boss Quiz: ${score} / ${QUESTIONS.length}`}>
@@ -70,7 +71,7 @@ export function QuizScreen({ quiz, setQuiz }) {
           return (
             <button key={i} disabled={picked != null} onClick={() => setQuiz({ ...quiz, answers: { ...answers, [index]: i } })}
               className={`big-choice block w-full text-left text-[16px] font-semibold ${state}`}>
-              <b className="text-[var(--primary)] mr-2">{'ABCD'[i]}</b>{o}
+              <b className="text-[var(--ink-strong)] mr-2">{'ABCD'[i]}</b>{o}
             </button>
           )
         })}
@@ -87,7 +88,7 @@ export function QuizScreen({ quiz, setQuiz }) {
 export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
   const { index, answers } = quiz
   const done = index >= QUESTIONS.length
-  const score = QUESTIONS.filter((q, i) => answers[i] === q.answer).length
+  const score = scoreOf(answers)
   const next = () => {
     if (index === QUESTIONS.length - 1) onFinish(score)
     setQuiz({ ...quiz, index: index + 1 })
@@ -96,23 +97,23 @@ export function QuizLeft({ quiz, setQuiz, onFinish, onLab }) {
     <>
       <div>
         <div className="text-[13px] text-[var(--ink-soft)]">Boss Quiz · score {score} / {QUESTIONS.length}</div>
-        <h2>Beat the <span className="hl">Boss Quiz</span></h2>
+        <h2>Beat the Boss Quiz</h2>
       </div>
       <Bubble who="bob">Five questions about everything you learned. Pick an answer and I'll tell you if you're right, and why. Get all 5 for <b>3 stars</b>!</Bubble>
-      <div className="flex gap-1.5" aria-label="Progress">
+      <div className="segs" aria-label="Progress">
         {QUESTIONS.map((q, i) => (
-          <span key={i} className="h-3 flex-1 rounded-full" style={{ background: answers[i] == null ? '#fff' : answers[i] === q.answer ? 'var(--good)' : 'var(--bad)', border: '2px solid var(--ink-strong)' }} />
+          <span key={i} className={answers[i] == null ? '' : answers[i] === q.answer ? 'good' : 'bad'} />
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {done ? (
           <>
-            <button className="pill" onClick={onLab}>Go to the <span className="hl">Lab</span> <Icon name="right" size={18} strokeWidth={2.6} /></button>
+            <button className="pill" onClick={onLab}>Go to the Lab <Icon name="right" size={18} strokeWidth={2.6} /></button>
             <button className="btn-ghost-dark" onClick={() => setQuiz({ index: 0, answers: {} })}>Play again</button>
           </>
         ) : (
           <button className="pill" disabled={answers[index] == null} onClick={next}>
-            {index === QUESTIONS.length - 1 ? <>See my <span className="hl">stars</span></> : <>Next <span className="hl">question</span> <Icon name="right" size={18} strokeWidth={2.6} /></>}
+            {index === QUESTIONS.length - 1 ? <>See my stars</> : <>Next question <Icon name="right" size={18} strokeWidth={2.6} /></>}
           </button>
         )}
       </div>
