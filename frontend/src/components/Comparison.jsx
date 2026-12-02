@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { runBB84, runRSA } from '../api.js'
 import { DEFAULT_COMPARISON, SCENARIOS, quantumMessage, runComparison } from '../comparison.js'
 import { Icon } from './Icons.jsx'
+import { Stage } from './Chrome.jsx'
 import './Comparison.css'
 
 const percent = (value) => value == null ? 'Not available' : `${(value * 100).toFixed(1)}%`
@@ -31,15 +32,12 @@ function RsaResult({ run }) {
       <p className="compare-outcome">{run.round_trip_ok ? 'Bob recovered the message' : 'Bob’s message differs'}</p>
       <div className="compare-message bits">{run.decrypted_message}</div>
       <Facts rows={[
-        ['Public key (n, e)', Number.isSafeInteger(run.n) ? `${run.n}, ${run.e}` : `${run.n_bits}-bit modulus; e = ${run.e}`],
-        ['Key size in this example', `${run.n_bits} bits`],
         ['Eve copied ciphertext?', eve?.intercepted_ciphertext ? 'Yes. Copying did not change it.' : 'No'],
         ['Factoring attempt', factoring?.attempted
           ? factoring.factored ? `Succeeded in ${factoring.steps_used.toLocaleString()} tries`
             : `Not factored within ${factoring.max_steps.toLocaleString()} tries`
           : 'Not attempted'],
         ['Did Eve recover the message?', recovered != null ? `Yes: “${recovered}”` : 'No recovery demonstrated in this experiment'],
-        ['Interception alarm', 'RSA alone has no alarm for copying ciphertext'],
       ]} />
       <div className={`note ${recovered != null ? 'bad' : 'info'}`}>
         {recovered != null
@@ -49,7 +47,12 @@ function RsaResult({ run }) {
             : 'Copying an encrypted message is different from decrypting it. Eve needs an additional way to recover the secret.'}
       </div>
       <details className="compare-details">
-        <summary>See the encrypted numbers</summary>
+        <summary>Key details and encrypted numbers</summary>
+        <Facts rows={[
+          ['Public key (n, e)', Number.isSafeInteger(run.n) ? `${run.n}, ${run.e}` : `${run.n_bits}-bit modulus; e = ${run.e}`],
+          ['Key size in this example', `${run.n_bits} bits`],
+          ['Interception alarm', 'RSA alone has no alarm for copying ciphertext'],
+        ]} />
         {Number.isSafeInteger(run.n)
           ? <p className="bits compare-wrap">{run.ciphertext.join(', ')}</p>
           : <p>These numbers exceed the browser’s exact integer range. Choose the tiny key to inspect exact encrypted numbers. Encryption and decryption run on the Python server.</p>}
@@ -74,12 +77,9 @@ function QuantumResult({ run, message }) {
       </div>
       <Facts rows={[
         ['Photons intercepted by Eve', `${run.eve_count} of ${run.n_photons}`],
-        ['Bits kept after matching bases', `${run.kept_count} (${percent(run.keep_rate)})`],
         ['Sample errors (QBER)', `${run.check_errors} / ${run.check_count} checked bits${assessed ? ` (${percent(run.estimated_qber)})` : ''}`],
         ['Demo rejection threshold', `Above ${percent(run.qber_limit)}`],
-        ['Remaining bits per key', run.alice_key.length],
         ['Do remaining keys match?', run.keys_match ? 'Yes (visible to the simulator)' : 'No (visible to the simulator)'],
-        ['Remaining key bits Eve knows for sure', `${run.eve_sure_key_bits} of ${run.alice_key.length} (simulator view)`],
       ]} />
       <div className={`note ${delivery.state === 'sent' ? 'info' : 'warn'}`}>
         <b>Message demo: </b>{delivery.state === 'sent'
@@ -87,7 +87,12 @@ function QuantumResult({ run, message }) {
           : delivery.reason}
       </div>
       <details className="compare-details">
-        <summary>See the remaining keys{delivery.state === 'sent' ? ' and XOR message' : ''}</summary>
+        <summary>Key details{delivery.state === 'sent' ? ' and XOR message' : ''}</summary>
+        <Facts rows={[
+          ['Bits kept after matching bases', `${run.kept_count} (${percent(run.keep_rate)})`],
+          ['Remaining bits per key', run.alice_key.length],
+          ['Remaining key bits Eve knows for sure', `${run.eve_sure_key_bits} of ${run.alice_key.length} (simulator view)`],
+        ]} />
         <p>Revealed sample bits have been removed. These remaining bits have not undergone privacy amplification.</p>
         <p>Alice: <span className="bits compare-wrap">{run.alice_key.join('')}</span></p>
         <p>Bob: <span className="bits compare-wrap">{run.bob_key.join('')}</span></p>
@@ -103,6 +108,20 @@ export default function Comparison() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const inFlight = useRef(false)
+  const resultsRef = useRef(null)
+  const controlsRef = useRef(null)
+
+  useEffect(() => {
+    const panel = resultsRef.current
+    // The comparison remains mounted when other labs are open. Do not move their page.
+    if (!result || !panel?.getClientRects().length) return
+    const stacked = window.matchMedia('(max-width: 959px)').matches
+    const top = panel.getBoundingClientRect().top
+    if (stacked || top < 72 || top > window.innerHeight - 180) {
+      panel.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+      if (stacked) panel.focus({ preventScroll: true })
+    }
+  }, [result])
 
   function update(key, value) {
     setSettings((previous) => ({ ...previous, [key]: value }))
@@ -123,16 +142,15 @@ export default function Comparison() {
   }
 
   const experiment = SCENARIOS.find(({ id }) => id === settings.scenario)
-  return (
-    <section className="comparison space-y-5" aria-labelledby="comparison-title">
-      <header className="card compare-intro">
+  const controls = (
+    <>
+      <header className="compare-intro">
         <div className="compare-kicker"><Icon name="swap" /> Two ways to protect a secret</div>
         <h1 id="comparison-title">Classical vs Quantum</h1>
-        <p>Same Alice, Bob and Eve. Different ways to protect a message.</p>
         <p className="muted">RSA encrypts the message here. BB84 first creates a shared key; our XOR demo then uses that key to encrypt the message.</p>
       </header>
 
-      <form className="card compare-controls" onSubmit={submit} aria-label="Comparison experiment">
+      <form className="compare-controls" ref={controlsRef} tabIndex={-1} onSubmit={submit} aria-label="Comparison experiment">
         <fieldset disabled={busy}>
           <legend>Choose an experiment</legend>
           <div className="compare-scenarios">
@@ -140,16 +158,25 @@ export default function Comparison() {
               <label key={scenario.id} className={`compare-scenario ${settings.scenario === scenario.id ? 'selected' : ''}`}>
                 <input type="radio" name="comparison-scenario" value={scenario.id} checked={settings.scenario === scenario.id}
                   onChange={() => update('scenario', scenario.id)} />
-                <span><b>{scenario.title}</b><span>{scenario.description}</span></span>
+                <span><b>{scenario.title}</b></span>
               </label>
             ))}
           </div>
-          <div className="compare-inputs">
+          <p className="compare-scenario-description">{experiment.description}</p>
+          <div className="compare-inputs compare-message-input">
             <label>Message for both demos
               <input className="field" value={settings.message} maxLength={8} required aria-describedby="compare-message-help"
                 onChange={(e) => update('message', e.target.value)} />
               <span id="compare-message-help">1–8 English letters, numbers or punctuation.</span>
             </label>
+          </div>
+          <div className="compare-run">
+            <button className="pill" type="submit">{busy ? 'Running both simulations…' : 'Run comparison'}</button>
+            <span>{settings.photons} photons · {settings.noise}% noise · {settings.rsaSize === 'tiny' ? 'Tiny RSA key' : 'Larger RSA key'}</span>
+          </div>
+          <details className="compare-details compare-settings">
+            <summary>Simulation settings</summary>
+            <div className="compare-inputs">
             <label>RSA teaching key
               <select className="field" value={settings.rsaSize} onChange={(e) => update('rsaSize', e.target.value)}>
                 <option value="tiny">Tiny: 11 × 13</option><option value="larger">Larger: two 32-bit primes</option>
@@ -166,15 +193,49 @@ export default function Comparison() {
               </select>
             </label>
           </div>
-          <div className="compare-run">
-            <button className="pill" type="submit">{busy ? 'Running both simulations…' : 'Run comparison'}</button>
-            <span>Both use this message. BB84 checks 25% of matched bits; RSA factoring is limited to 10,000 tries.</span>
-          </div>
+          </details>
+          <p className="compare-settings-hint">BB84 checks 25% of matched bits. RSA factoring has a 10,000-try limit.</p>
         </fieldset>
         {error && <p className="note bad" role="alert">{error}</p>}
       </form>
-
-      <div className="compare-columns" aria-label="How each demo works">
+    </>
+  )
+  const screen = (
+    <div className="screen-pad compare-board">
+      <section className="compare-results" ref={resultsRef} tabIndex={-1} aria-labelledby="compare-results-title" aria-busy={busy}>
+        <div className="compare-results-heading">
+          <h2 id="compare-results-title">Experiment results</h2>
+          <button type="button" className="btn-ghost-dark compare-edit" onClick={() => {
+            controlsRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+            controlsRef.current?.focus({ preventScroll: true })
+          }}>Edit experiment</button>
+        </div>
+        <p role="status">{busy ? 'Running RSA and BB84. Results will appear here.'
+          : result ? `${experiment.title} complete${result.rsa.error || result.quantum.error ? ' with an API error. Retry using Run comparison.' : '. Results below come from this run.'}`
+            : 'Choose an experiment and press Run comparison to see what Bob and Eve learn.'}</p>
+        {!result && !busy && <div className="compare-columns compare-empty">
+          <section className="panel compare-side classical">
+            <h3><Icon name="lock" size={24} /> RSA results</h3>
+            <p>See Bob's message, whether Eve copied it, and whether she recovered the secret.</p>
+          </section>
+          <section className="panel compare-side quantum">
+            <h3><Icon name="photon" size={24} /> BB84 results</h3>
+            <p>See the sampled errors, the key decision, and whether Bob can unlock the message.</p>
+          </section>
+        </div>}
+        {result && <>
+          <p className="muted">Message: <b className="bits">“{result.settings.message}”</b> · {result.settings.photons} photons · {result.settings.noise}% noise</p>
+          <div className="compare-columns">
+            <ResultSide title="RSA results" icon="lock" tone="classical" result={result.rsa}><RsaResult run={result.rsa.data} /></ResultSide>
+            <ResultSide title="BB84 results" icon="photon" tone="quantum" result={result.quantum}>
+              <QuantumResult run={result.quantum.data} message={result.settings.message} />
+            </ResultSide>
+          </div>
+        </>}
+      </section>
+      <details className="compare-details compare-explainer">
+        <summary>How each demo works</summary>
+        <div className="compare-columns" aria-label="How each demo works">
         <section className="panel compare-side classical">
           <h2><Icon name="lock" size={24} /> Classical · RSA</h2>
           <ol className="compare-flow">
@@ -194,24 +255,10 @@ export default function Comparison() {
           </ol>
         </section>
       </div>
-
-      <section className="card compare-results" aria-labelledby="compare-results-title" aria-busy={busy}>
-        <h2 id="compare-results-title">Experiment results</h2>
-        <p role="status">{busy ? 'Running RSA and BB84. Results will appear here.'
-          : result ? `${experiment.title} complete${result.rsa.error || result.quantum.error ? ' with an API error. Retry using Run comparison.' : '. Results below come from this run.'}`
-            : 'Choose an experiment and press Run comparison to see what Bob and Eve learn.'}</p>
-        {result && <>
-          <p className="muted">Message: <b className="bits">“{result.settings.message}”</b> · {result.settings.photons} photons · {result.settings.noise}% noise</p>
-          <div className="compare-columns">
-            <ResultSide title="RSA results" icon="lock" tone="classical" result={result.rsa}><RsaResult run={result.rsa.data} /></ResultSide>
-            <ResultSide title="BB84 results" icon="photon" tone="quantum" result={result.quantum}>
-              <QuantumResult run={result.quantum.data} message={result.settings.message} />
-            </ResultSide>
-          </div>
-        </>}
-      </section>
-
-      <section className="card compare-notes" aria-labelledby="compare-takeaway">
+      </details>
+      <details className="compare-details compare-explainer">
+        <summary>What should you notice?</summary>
+        <section className="compare-notes" aria-labelledby="compare-takeaway">
         <h2 id="compare-takeaway">What should you notice?</h2>
         <p><b>Copying is not decrypting.</b> RSA ciphertext can be copied silently. In our BB84 attack, Eve measures and resends photons, which can introduce errors. These are different actions on different kinds of data.</p>
         <p><b>An error is evidence, not a verdict about Eve.</b> Noise also creates errors. Small samples can miss an attack. The 11% line is this demo’s decision rule, not a complete security proof.</p>
@@ -226,6 +273,12 @@ export default function Comparison() {
           <p>Read more: <a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution" target="_blank" rel="noreferrer">IBM: quantum key distribution</a> · <a href="https://www.rfc-editor.org/rfc/rfc8017.html" target="_blank" rel="noreferrer">RSA encryption specification</a></p>
         </details>
       </section>
+      </details>
+    </div>
+  )
+  return (
+    <section className="comparison" aria-labelledby="comparison-title">
+      <Stage left={controls} screen={screen} />
     </section>
   )
 }
