@@ -96,7 +96,7 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
       <section className="hero" aria-labelledby="home-title">
         <div>
           <p className="kicker">BB84 quantum key distribution</p>
-          <h1 id="home-title">Send a secret key with light<em>.</em></h1>
+          <h1 id="home-title">Send a secret key with light</h1>
           <p>
             Alice and Bob want a secret key that nobody else knows. Eve the spy wants to peek.
             Find out how tiny light sticks give her away.
@@ -113,7 +113,7 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
       <div className="homegrid">
         <section className="card choice learn" aria-labelledby="learn-title">
           <div>
-            <h2 id="learn-title"><span className="num" aria-hidden>01</span>Learn</h2>
+            <h2 id="learn-title"><Icon name="book" size={28} />Learn</h2>
             <p className="m-0 muted">Read the story, play 4 missions, then beat the Boss Quiz.</p>
           </div>
           <div className="space-y-2">
@@ -133,7 +133,7 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
 
         <section className="card choice lab" aria-labelledby="lab-title">
           <div>
-            <h2 id="lab-title"><span className="num" aria-hidden>02</span>Lab</h2>
+            <h2 id="lab-title"><Icon name="flask" size={28} />Lab</h2>
             <p className="m-0 muted">Free play. Change the settings and run real Qiskit simulations.</p>
           </div>
           <div className="grid gap-2">

@@ -1,9 +1,8 @@
 import { Icon } from './Icons.jsx'
 import { sym } from './Photon.jsx'
+import { CROSS, PLUS } from '../colors.js'
 
 const NAMES = { alice: 'Alice', bob: 'Bob', eve: 'Eve the spy' }
-
-import { CROSS, PLUS } from '../colors.js'
 
 const PHOTO = { alice: 'alice.jpg', bob: 'bob.jpg', eve: 'eve.jpg' }
 

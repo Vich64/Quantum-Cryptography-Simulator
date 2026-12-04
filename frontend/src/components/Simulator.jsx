@@ -1,6 +1,6 @@
 import { Icon } from './Icons.jsx'
 import { Bubble, Glasses, GlassTag } from './Characters.jsx'
-import { Photon, sym } from './Photon.jsx'
+import { Photon } from './Photon.jsx'
 import { BAD, INK } from '../colors.js'
 import { QBER_LIMIT } from '../rules.js'
 

@@ -38,8 +38,7 @@
 .compare-explainer > summary { margin-bottom: 0; }
 .compare-explainer[open] > summary { margin-bottom: 14px; }
 .compare-notes { font-size: .875rem; }
-.compare-side.classical { border-top: 4px solid var(--ink-strong); }
-.compare-side.quantum { border-top: 4px solid var(--plus); }
+.compare-side.quantum h3 .icon { color: var(--plus); }
 .compare-flow { list-style: decimal; padding-left: 24px; margin: 0; display: grid; gap: 14px; }
 .compare-flow li { padding-left: 4px; }
 .compare-flow b { color: var(--ink-strong); }
