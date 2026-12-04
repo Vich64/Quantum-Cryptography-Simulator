@@ -173,7 +173,7 @@ export default function App() {
   return (
     <>
       <TopBar area={AREA[tab]} onArea={goArea} totalStars={totalStars} maxStars={maxStars} />
-      <main className="wrap space-y-5 pt-5">
+      <main className="wrap page space-y-5">
         {tab === 'home' && <Home stops={stops} totalStars={totalStars} maxStars={maxStars} onGo={goStop} onLab={setTab} />}
         {AREA[tab] === 'learn' && <LearnPath stops={stops} current={currentStop} onGo={goStop} />}
         {labTab && <LabTabs tab={tab} setTab={setTab} />}

@@ -1,8 +1,8 @@
 // The :root colour tokens from index.css, for JS-only places that need a raw value
 // (SVG attributes, Recharts props). In HTML styles use var(--token) instead.
 // tests/colors.test.js fails if these drift from index.css.
-export const INK = '#16133A' // --ink-strong
-export const INK_SOFT = '#5B5F86' // --ink-soft
+export const INK = '#111111' // --ink-strong
+export const INK_SOFT = '#5E5E5A' // --ink-soft
 export const PHOTON = '#FFC83D' // --photon
 export const PLUS = '#2F6BFF' // --plus
 export const PLUS_SOFT = '#E4ECFF' // --plus-soft

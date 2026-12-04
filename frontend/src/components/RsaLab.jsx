@@ -59,7 +59,7 @@ export function RsaStatusTablet({ run, healthError }) {
     )
   }
   const cell = (k, v) => (
-    <div className="bg-[var(--tint)] rounded-lg px-2 py-1.5 text-center">
+    <div className="bg-[var(--tint)] rounded-none px-2 py-1.5 text-center">
       <div className="text-[11px] muted">{k}</div>
       <div className="font-extrabold text-[var(--ink-strong)] tabular-nums">{v}</div>
     </div>

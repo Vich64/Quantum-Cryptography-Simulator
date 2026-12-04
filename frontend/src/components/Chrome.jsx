@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCircuit } from '../api.js'
 import { BAD } from '../colors.js'
 import { Icon } from './Icons.jsx'
-import { GlowPhoton, Photon, sym } from './Photon.jsx'
+import { Photon, sym } from './Photon.jsx'
 import { STATUS, pct } from './Simulator.jsx'
 
 export const AREA = { home: 'home', story: 'learn', missions: 'learn', quiz: 'learn', simulator: 'lab', eve: 'lab', rsa: 'lab', comparison: 'lab' }
@@ -18,7 +18,7 @@ export function TopBar({ area, onArea, totalStars, maxStars }) {
     <header className="topbar">
       <div className="wrap flex items-center gap-2 sm:gap-4 py-2">
         <button type="button" className="brand hidden sm:flex" onClick={() => onArea('home')} aria-label="Quantum Cryptography Simulator, go to Home">
-          <GlowPhoton size={38} />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={36} height={36} className="shrink-0" />
           <span className="logo hidden md:block">Quantum Cryptography Simulator<small>Learn the BB84 secret-key game</small></span>
         </button>
         <nav className="tabs" aria-label="Main">
@@ -28,7 +28,7 @@ export function TopBar({ area, onArea, totalStars, maxStars }) {
             </button>
           ))}
         </nav>
-        <span className="chip bg-[var(--photon-soft)] text-[var(--ink-strong)] ml-auto shrink-0 tabular-nums" title="Stars earned in Missions and the Boss Quiz">
+        <span className="chip bg-[var(--card)] text-[var(--ink-strong)] ml-auto shrink-0 tabular-nums" title="Stars earned in Missions and the Boss Quiz">
           <span className="stars"><Icon name="star" fill size={16} className="on" /></span> {totalStars} / {maxStars}<span className="sr-only"> stars</span>
         </span>
       </div>
@@ -51,7 +51,7 @@ export function Stage({ left, screen, tablet }) {
 
 export function StatusTablet({ run, revealed, healthError }) {
   if (!run) return <div className="text-[13px] muted">No photons sent yet. {healthError && <span className="text-[var(--bad)]">The simulator backend is offline.</span>}</div>
-  const cell = (k, v) => <div className="bg-[var(--tint)] rounded-lg px-2 py-1.5 text-center"><div className="text-[11px] muted">{k}</div><div className="font-extrabold text-[var(--ink-strong)]">{v}</div></div>
+  const cell = (k, v) => <div className="bg-[var(--tint)] rounded-none px-2 py-1.5 text-center"><div className="text-[11px] muted">{k}</div><div className="font-extrabold text-[var(--ink-strong)]">{v}</div></div>
   return (
     <div>
       <div className="grid grid-cols-4 gap-1.5">
@@ -113,7 +113,7 @@ export function Inspector({ run, index, step, onClose, hint }) {
       </div>
       <div>
         <div className="text-[13px] muted mb-1"><b>For grown-ups:</b> the Qiskit circuit that simulated this photon. X writes a 1, H switches to × glasses, M measures (c0 = Bob, c1 = Eve).</div>
-        <pre className="bits bg-[var(--ink-strong)] text-[#FFE7A3] rounded-lg p-3 overflow-x-auto m-0 text-[12px] leading-tight min-h-[90px]">
+        <pre className="bits bg-[var(--ink-strong)] text-[#F4F3EE] rounded-none p-3 overflow-x-auto m-0 text-[12px] leading-tight min-h-[90px]">
           {circ.error ? `Could not load circuit: ${circ.error}` : circ.text || 'Loading…'}
         </pre>
       </div>

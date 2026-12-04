@@ -94,23 +94,26 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
   return (
     <div className="space-y-5">
       <section className="hero" aria-labelledby="home-title">
+        <div>
+          <p className="kicker">BB84 quantum key distribution</p>
+          <h1 id="home-title">Send a secret key with light<em>.</em></h1>
+          <p>
+            Alice and Bob want a secret key that nobody else knows. Eve the spy wants to peek.
+            Find out how tiny light sticks give her away.
+          </p>
+        </div>
         <div className="scene" aria-hidden>
           <div className="flex flex-col items-center gap-1"><Avatar who="alice" size={72} /><b>Alice</b></div>
           <div className="channel"><span className="fly" /></div>
           <div className="flex flex-col items-center gap-1"><Avatar who="bob" size={72} /><b>Bob</b></div>
           <div className="peek"><Avatar who="eve" size={46} /><span>?</span></div>
         </div>
-        <h1 id="home-title">Send a secret key with light</h1>
-        <p>
-          Alice and Bob want a secret key that nobody else knows. Eve the spy wants to peek.
-          Find out how tiny light sticks give her away.
-        </p>
       </section>
 
       <div className="homegrid">
         <section className="card choice learn" aria-labelledby="learn-title">
           <div>
-            <h2 id="learn-title">Learn</h2>
+            <h2 id="learn-title"><span className="num" aria-hidden>01</span>Learn</h2>
             <p className="m-0 muted">Read the story, play 4 missions, then beat the Boss Quiz.</p>
           </div>
           <div className="space-y-2">
@@ -130,7 +133,7 @@ export function Home({ stops, totalStars, maxStars, onGo, onLab }) {
 
         <section className="card choice lab" aria-labelledby="lab-title">
           <div>
-            <h2 id="lab-title">Lab</h2>
+            <h2 id="lab-title"><span className="num" aria-hidden>02</span>Lab</h2>
             <p className="m-0 muted">Free play. Change the settings and run real Qiskit simulations.</p>
           </div>
           <div className="grid gap-2">

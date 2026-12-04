@@ -63,7 +63,7 @@ function CheatSheet({ small }) {
   return (
     <div className={`grid grid-cols-2 gap-2 ${small ? '' : 'max-w-md mx-auto'}`}>
       {['+', 'x'].map((f) => (
-        <div key={f} className={small ? 'rounded-lg bg-[var(--tint)] border-2 border-[var(--line)] px-3 py-2' : 'panel p-3 text-center'}>
+        <div key={f} className={small ? 'rounded-none bg-[var(--tint)] border-2 border-[var(--line)] px-3 py-2' : 'panel p-3 text-center'}>
           <Glasses filter={f} size={small ? 34 : 56} label={!small} />
           {[0, 1].map((b) => (
             <div key={b} className={`flex items-center gap-1.5 ${small ? 'text-[12px]' : 'justify-center text-[15px] mt-1'}`}>
