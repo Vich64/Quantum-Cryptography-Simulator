@@ -63,8 +63,10 @@ You need Python 3.10+ and Node.js 18+.
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 ```
+
+`requirements-dev.txt` adds the test tools on top of `requirements.txt`, which is all production needs.
 
 **2. Frontend (first time only):**
 
@@ -101,9 +103,10 @@ Then open http://localhost:5173. Vite forwards `/api` to port 8000.
    .venv\Scripts\python -m pytest -q
    ```
 
-   All 17 should pass. They cover:
+   All 18 should pass. They cover:
    - the slide 12 example gives the key 0 0 1 0 1
    - about 50% of photons are kept
+   - the bits said out loud during the check never end up in the key
    - 0% errors without Eve
    - about 25% errors when Eve reads every photon
    - the key is rejected above 11%
@@ -117,14 +120,21 @@ Then open http://localhost:5173. Vite forwards `/api` to port 8000.
    - `eve_caught` and the known-key-bit counts match the per-photon data
    - a clever Eve at 40% stays under 11% yet knows many key bits
    - the API accepts `noise_percent` on `/api/run` and `/api/sweep`
+
+   The frontend rules (one-time pad lock and unlock, Clever Eve %, star scoring) have their own tests, run with Node's built-in test runner:
+
+   ```powershell
+   cd frontend
+   npm test
+   ```
 2. **In the browser:**
-   - Footer: it should say "Simulator online (Qiskit …)".
+   - Footer: it should end with "Simulated with Qiskit …".
    - Missions: play Mission 1 to 4 in order. Each one ends with a "Mission complete!" screen, and the ★ counter at the top goes up.
      - In Mission 1, the + glasses button always gives 0, while the × button gives a mix of 0s and 1s.
      - In Mission 2, tapping exactly the matching columns gives "Perfect!" and 3 stars.
    - Photon Lab: click **⭐ Easy 8-photon example**, then **Next step** ×2. Photons 1, 4, 5, 7, 8 have matching glasses and their numbers are `00101`.
-   - Photon Lab: set 256 photons with Eve off and press **Send** and **Skip to the key**. You should see 0% mistakes, **Few mistakes: OK to go on**, and identical keys.
-   - Spy Lab: let Eve listen at 100% with 256 photons. You should see roughly 20–30% mistakes and **Too many mistakes! Key thrown away**. **Try 0% → 100%** should draw the purple line following the grey theory line up to about 25%.
+   - Photon Lab: set 256 photons with Eve off and press **Send** and **Skip to the key**. You should see 0% mistakes, **Key kept**, and identical keys.
+   - Spy Lab: let Eve listen at 100% with 256 photons. You should see roughly 20–30% mistakes and **Key thrown away**. **Try 0% → 100%** should draw the purple line following the grey theory line up to about 25%.
    - Spy Lab: press **Clever Eve (40%)** and send 256 photons. The run is usually accepted, yet the warning shows how many key bits Eve knows, the estimate sits near 40%, and the spy map shows only about 1 in 4 of her photons as mistakes.
    - Spy Lab: turn Eve off and set noise to 5%. You should see a few amber "noise" squares and an Eve estimate above 0%.
    - To reset stars, clear the site's data for localhost:8000 in your browser.

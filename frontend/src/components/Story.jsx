@@ -1,19 +1,20 @@
 import { Avatar, Bubble, Glasses } from './Characters.jsx'
 import { Icon } from './Icons.jsx'
 import { Photon } from './Photon.jsx'
+import { BAD } from '../colors.js'
 
 const PAGES = [
   {
     title: 'Meet Alice and Bob', who: 'alice',
-    say: <>Hi! I'm Alice, and this is my friend Bob. We want to share a <b>secret key</b> so we can send each other secret notes.</>,
+    say: <>Hi, I'm Alice, and this is my friend Bob. We want to share a <b>secret key</b> so we can send each other secret notes.</>,
   },
   {
     title: 'The problem: a spy', who: 'eve',
-    say: <>Hehe, I'm Eve! When Alice sends a key over the normal internet, I can <b>copy</b> it. It's like photocopying a note: the copy is perfect, and <b>nobody knows</b> I did it!</>,
+    say: <>Hehe, I'm Eve. When Alice sends a key over the normal internet, I can <b>copy</b> it. It's like photocopying a note: the copy is perfect, and <b>nobody knows</b> I did it!</>,
   },
   {
     title: 'The quantum trick', who: 'alice',
-    say: <>So I use a quantum trick! I send each number on a tiny piece of light called a <b>photon</b>. Think of it as a little <b>light stick</b> that points one way.</>,
+    say: <>So I use a quantum trick. I send each number on a tiny piece of light called a <b>photon</b>. Think of it as a little <b>light stick</b> that points one way.</>,
   },
   {
     title: 'Magic glasses', who: 'bob',
@@ -21,15 +22,15 @@ const PAGES = [
   },
   {
     title: 'Wrong glasses = a guess', who: 'bob',
-    say: <>Here's the tricky part: I don't know which glasses Alice used! With the <b>same</b> glasses I read the right number. With the <b>wrong</b> glasses I just get a random answer, like <b>flipping a coin</b>.</>,
+    say: <>Here's the tricky part: I don't know which glasses Alice used. With the <b>same</b> glasses I read the right number. With the <b>wrong</b> glasses I just get a random answer, like <b>flipping a coin</b>.</>,
   },
   {
     title: 'How Eve gets caught', who: 'eve',
-    say: <>Uh oh. To peek, I must wear glasses too, and I have to guess which ones. When I guess wrong, I <b>bend the stick</b>! Then Bob reads some wrong numbers, and they spot my mistakes.</>,
+    say: <>Uh oh. To peek, I must wear glasses too, and I have to guess which ones. When I guess wrong, I <b>bend the stick</b>. Then Bob reads some wrong numbers, and they spot my mistakes.</>,
   },
   {
     title: 'You know BB84!', who: 'alice',
-    say: <>That's the whole idea! It's called <b>BB84</b>, invented in 1984. A spy always leaves mistakes behind. Ready to try it yourself in the missions?</>,
+    say: <>That's the whole idea. It's called <b>BB84</b>, invented in 1984. A spy always leaves mistakes behind. Ready to try it yourself in the missions?</>,
   },
 ]
 export const STORY_PAGES = PAGES.length
@@ -70,7 +71,7 @@ function Scene({ page }) {
         <div className="text-center">
           <div className="flex justify-center gap-5 mt-4">
             {[['+', 0], ['+', 1], ['x', 0], ['x', 1]].map(([f, b]) => (
-              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} color="#16133A" width={5} /></div>
+              <div key={f + b} className="panel px-4 py-3"><Photon filter={f} bit={b} size={54} width={5} /></div>
             ))}
           </div>
           <p className="mt-5 text-[13px] max-w-sm mx-auto">Up-and-down, side-to-side, or slanted one of two ways: <b>which way it points</b> tells you the number.</p>
@@ -111,15 +112,15 @@ function Scene({ page }) {
           <div className="flex items-center justify-center flex-wrap gap-1 mt-2">
             <div className="text-center"><Avatar who="alice" size={46} /><div><Photon filter="+" bit={0} size={30} width={3.5} /></div><div className="text-[11px]">sends 0</div></div>
             <Arrow />
-            <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess!</div></div>
+            <div className="text-center"><Avatar who="eve" size={46} /><div><Glasses filter="x" size={40} label={false} /></div><div className="text-[11px] text-[var(--bad)]">wrong guess</div></div>
             <Arrow />
-            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color="#E0344B" width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
+            <div className="text-center"><div className="h-[46px] flex items-center justify-center"><Photon filter="x" bit={0} size={34} color={BAD} width={3.5} /></div><div className="text-[11px] text-[var(--bad)]">stick is bent</div></div>
             <Arrow />
             <div className="text-center"><Avatar who="bob" size={46} /><div><Glasses filter="+" size={40} label={false} /></div><div className="text-[11px]">reads 0 or 1</div></div>
           </div>
           <div className="panel p-3 mt-4 text-[13px] text-center">
             Eve guesses wrong <b>half</b> the time. Then Bob is wrong <b>half</b> of those times.<br />
-            Half of a half = <b>a quarter</b>: about <b>25 out of 100</b> numbers come out wrong. That's how Eve gets caught!
+            Half of a half = <b>a quarter</b>: about <b>25 out of 100</b> numbers come out wrong. That's how Eve gets caught.
           </div>
         </div>
       )
@@ -141,7 +142,7 @@ function Scene({ page }) {
           </table>
           <h3>Old lock vs quantum lock</h3>
           <table className="w-full border-collapse">
-            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--cyan)]">Quantum (BB84)</th></tr></thead>
+            <thead><tr className="text-left"><th></th><th className="py-1">Normal internet (RSA)</th><th className="py-1 text-[var(--plus)]">Quantum (BB84)</th></tr></thead>
             <tbody>
               {[
                 ['Safe because…', 'a maths puzzle is hard', 'the laws of physics'],
@@ -167,20 +168,19 @@ export function StoryLeft({ page, setPage, onStart }) {
   return (
     <>
       <div>
-        <div className="text-[12px] text-[var(--ink-soft)]">Story · page {page + 1} of {PAGES.length}</div>
         <h1>{p.title}</h1>
       </div>
       <div key={page} className="pop"><Bubble who={p.who}>{p.say}</Bubble></div>
-      <div className="flex gap-1.5 mt-1" aria-label="Story pages">
+      <div className="segs mt-1" aria-label="Story pages">
         {PAGES.map((x, i) => (
           <button key={i} aria-label={`Page ${i + 1}: ${x.title}`} onClick={() => setPage(i)}
-            className="h-2.5 flex-1 rounded-full border-0 p-0" style={{ background: i === page ? 'var(--ink-strong)' : i < page ? 'var(--photon)' : '#fff', border: '2px solid var(--ink-strong)' }} />
+            aria-current={i === page ? 'step' : undefined} className={i === page ? 'on' : i < page ? 'past' : ''} />
         ))}
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
         {last
-          ? <button className="pill" onClick={onStart}>Start <span className="hl">Mission 1</span>!</button>
-          : <button className="pill" onClick={() => setPage(page + 1)}>Next <span className="hl">page</span> <Icon name="right" size={18} strokeWidth={2.6} /></button>}
+          ? <button className="pill" onClick={onStart}>Start Mission 1!</button>
+          : <button className="pill" onClick={() => setPage(page + 1)}>Next page <Icon name="right" size={18} strokeWidth={2.6} /></button>}
         {page > 0 && <button className="btn-ghost-dark" onClick={() => setPage(page - 1)}><Icon name="left" size={18} strokeWidth={2.6} /> Back</button>}
         {!last && <button className="btn-ghost-dark" onClick={onStart}>Skip to the game</button>}
       </div>

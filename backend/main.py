@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import bb84
+import rsa
 
 MIN_PHOTONS, MAX_PHOTONS = 8, 256
 
@@ -111,11 +112,147 @@ def circuit(
     bob_filter: Literal["+", "x"] = Query(...),
     eve_filter: Literal["+", "x"] | None = Query(None),
 ):
-    to_basis = {"+": 0, "x": 1}
     text = bb84.circuit_text(
-        alice_bit, to_basis[alice_filter], to_basis[bob_filter], to_basis[eve_filter] if eve_filter else None
+        alice_bit, TO_BASIS[alice_filter], TO_BASIS[bob_filter], TO_BASIS[eve_filter] if eve_filter else None
     )
     return {"circuit": text}
+
+
+# ---------------------------------------------------------------------------
+# Classical RSA (with Eve)
+# ---------------------------------------------------------------------------
+
+class RsaEveRequest(BaseModel):
+    intercept: bool = Field(True, description="Eve copies the ciphertext on the way")
+    factor: bool = Field(True, description="Eve tries to factor n into p and q")
+    max_steps: int = Field(rsa.DEFAULT_MAX_STEPS, ge=1, le=rsa.MAX_FACTOR_STEPS, description="Factoring tries before Eve gives up")
+    tamper_block: int | None = Field(None, ge=0, description="Index of one ciphertext block Eve changes")
+    shor: bool = Field(False, description="Quantum Eve factors n with Shor's algorithm (simulated for n < 256)")
+
+
+class RsaRunRequest(BaseModel):
+    message: str = Field("HI", min_length=1, max_length=64)
+    p: int | None = Field(None, ge=2, lt=rsa.MAX_PRIME_VALUE, description="Give both p and q, or neither")
+    q: int | None = Field(None, ge=2, lt=rsa.MAX_PRIME_VALUE)
+    prime_bits: int = Field(8, ge=rsa.MIN_PRIME_BITS, le=rsa.MAX_PRIME_BITS, description="Size of random primes when p, q are not given")
+    e: int | None = Field(None, ge=3)
+    seed: int | None = Field(None, ge=0, lt=2**31 - 1)
+    eve: RsaEveRequest | None = None
+
+
+class RsaKey(BaseModel):
+    n: int
+    e: int | None = None
+    d: int | None = None
+
+
+class RsaBlock(BaseModel):
+    index: int
+    m: int
+    char: str | None
+    c: int
+    received_c: int
+    tampered: bool
+    decrypted_m: int
+    decrypted_char: str | None
+    ok: bool
+
+
+class RsaFactoring(BaseModel):
+    attempted: bool
+    factored: bool | None = None
+    recovered_factors: list[int] | None = None
+    steps_used: int | None = None
+    max_steps: int | None = None
+    worst_case_steps: int | None = None
+    elapsed_ms: float | None = None
+    recovered_d: int | None = None
+    recovered_message: str | None = None
+
+
+class RsaShorAttempt(BaseModel):
+    a: int | None
+    outcome: str  # factored | no_period | odd_period | trivial_root | even
+    measured: int | None = None
+    phase_bits: int | None = None
+    phase: float | None = None
+    period: int | None = None
+
+
+class RsaShor(BaseModel):
+    attempted: bool
+    too_big: bool | None = None
+    factored: bool | None = None
+    n_bits: int | None = None
+    max_bits: int | None = None
+    qubits: int | None = None
+    recovered_factors: list[int] | None = None
+    attempts: list[RsaShorAttempt] | None = None
+    elapsed_ms: float | None = None
+    recovered_d: int | None = None
+    recovered_message: str | None = None
+
+
+class RsaTamper(BaseModel):
+    block_index: int
+    original_c: int
+    tampered_c: int
+    bob_got_m: int
+    bob_got_char: str | None
+    expected_m: int
+    detected_by_protocol: bool
+
+
+class RsaEveResult(BaseModel):
+    intercepted_ciphertext: list[int] | None
+    detected_by_protocol: bool
+    protocol_error_rate: float
+    factoring: RsaFactoring
+    quantum: RsaShor
+    tamper: RsaTamper | None
+
+
+class RsaRunResponse(BaseModel):
+    seed: int
+    p: int
+    q: int
+    n: int
+    n_bits: int
+    phi: int
+    e: int
+    d: int
+    public_key: RsaKey
+    private_key: RsaKey
+    message: str
+    blocks: list[RsaBlock]
+    plaintext_blocks: list[int]
+    ciphertext: list[int]
+    received_ciphertext: list[int]
+    decrypted_blocks: list[int]
+    decrypted_message: str
+    round_trip_ok: bool
+    eve: RsaEveResult | None
+
+
+@app.post("/api/rsa/run", response_model=RsaRunResponse)
+def rsa_run(req: RsaRunRequest):
+    eve = req.eve
+    try:
+        return rsa.run_rsa(
+            req.message,
+            p=req.p,
+            q=req.q,
+            prime_bits=req.prime_bits,
+            e=req.e,
+            seed=req.seed,
+            eve_intercept=bool(eve and eve.intercept),
+            eve_factor=bool(eve and eve.factor),
+            max_steps=eve.max_steps if eve else rsa.DEFAULT_MAX_STEPS,
+            tamper_block=eve.tamper_block if eve else None,
+            eve_shor=bool(eve and eve.shor),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 # Serve the built React site (frontend/dist) from the same server, if it has been built.
