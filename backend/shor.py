@@ -10,8 +10,12 @@ back into r.
 
 The circuit here uses the semiclassical (one-control-qubit) form of phase estimation: a single control
 qubit is reused for every phase bit, with mid-circuit measurement, reset and classically controlled
-phase corrections. That needs n.bit_length() + 1 qubits instead of 3 * n.bit_length(), which keeps the
-simulation fast. Each controlled U^(2^k) is applied as an exact permutation matrix.
+phase corrections. That needs n.bit_length() + 1 qubits instead of 3 * n.bit_length().
+
+The circuit is built with Qiskit and run by a small statevector simulator below. Each controlled
+U^(2^k) is an opaque gate that only stores a^(2^k) and n; it is applied as an index permutation of the
+state vector instead of a dense 2^q x 2^q unitary matrix. For the largest lock (9 qubits) the whole run
+needs a few kilobytes, where the dense matrices sent to Qiskit Aer needed tens of megabytes per run.
 """
 
 from __future__ import annotations
@@ -23,29 +27,30 @@ from fractions import Fraction
 
 import numpy as np
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
-from qiskit.circuit.library import UnitaryGate
-from qiskit_aer import AerSimulator
+from qiskit.circuit import Gate
 
 # Largest lock Eve can attack in this simulator: n must fit in this many bits (n < 256, 9 qubits).
 MAX_BITS = 8
 DEFAULT_MAX_ATTEMPTS = 8
 
-_SIM = AerSimulator()
 
-
-def controlled_mult_gate(a_power: int, n: int, n_bits: int) -> UnitaryGate:
+class ModMulGate(Gate):
     """Controlled U: |c>|x> -> |c>|a_power * x mod n> when c = 1 and x < n, else unchanged.
 
     Qubit 0 of the gate is the control and qubits 1..n_bits hold x (Qiskit little-endian order).
+    The gate is opaque: it keeps a_power and n, and the simulator applies it as a permutation.
     """
-    dim = 2 ** (n_bits + 1)
-    i = np.arange(dim)
-    c, x = i & 1, i >> 1
-    y = np.where((c == 1) & (x < n), (a_power * x) % n, x)
-    perm = np.zeros((dim, dim))
-    perm[(y << 1) | c, i] = 1
-    # A permutation matrix is unitary by construction, so skip Qiskit's (slow) check.
-    return UnitaryGate(perm, label=f"×{a_power} mod {n}", check_input=False)
+
+    def __init__(self, a_power: int, n: int, n_bits: int):
+        super().__init__("modmul", n_bits + 1, [], label=f"×{a_power} mod {n}")
+        self.a_power, self.n = a_power, n
+
+    def permutation(self) -> np.ndarray:
+        """dst[i] is the basis state that basis state i (gate-local index) is sent to."""
+        i = np.arange(2**self.num_qubits)
+        c, x = i & 1, i >> 1
+        y = np.where((c == 1) & (x < self.n), (self.a_power * x) % self.n, x)
+        return (y << 1) | c
 
 
 def order_finding_circuit(a: int, n: int) -> tuple[QuantumCircuit, int]:
@@ -61,7 +66,7 @@ def order_finding_circuit(a: int, n: int) -> tuple[QuantumCircuit, int]:
         if k:
             qc.reset(ctrl[0])
         qc.h(ctrl[0])
-        qc.append(controlled_mult_gate(pow(a, 2 ** (t - 1 - k), n), n, n_bits), [ctrl[0], *work])
+        qc.append(ModMulGate(pow(a, 2 ** (t - 1 - k), n), n, n_bits), [ctrl[0], *work])
         # Undo the phase of the bits already measured (semiclassical inverse QFT).
         for j in range(k):
             with qc.if_test((bits[j], 1)):
@@ -69,6 +74,72 @@ def order_finding_circuit(a: int, n: int) -> tuple[QuantumCircuit, int]:
         qc.h(ctrl[0])
         qc.measure(ctrl[0], bits[k])
     return qc, t
+
+
+class _Shot:
+    """One shot of a circuit on a dense state vector (fine for the ~9 qubits used here)."""
+
+    def __init__(self, qc: QuantumCircuit, rng: np.random.Generator):
+        self.qc, self.rng = qc, rng
+        self.n = qc.num_qubits
+        self.psi = np.zeros(2**self.n, dtype=complex)
+        self.psi[0] = 1
+        self.idx = np.arange(2**self.n)
+        self.clbits = [0] * qc.num_clbits
+
+    def apply_1q(self, m: np.ndarray, q: int) -> None:
+        s = self.psi.reshape(-1, 2, 2**q)  # middle axis is qubit q
+        self.psi = np.einsum("ab,ibj->iaj", m, s).reshape(-1)
+
+    def apply_perm(self, gate: ModMulGate, qubits: list[int]) -> None:
+        dst_local = gate.permutation()
+        local = np.zeros_like(self.idx)  # gate-local index of every basis state
+        for pos, q in enumerate(qubits):
+            local |= ((self.idx >> q) & 1) << pos
+        new_local = dst_local[local]
+        dst = self.idx.copy()
+        for pos, q in enumerate(qubits):
+            dst = (dst & ~(1 << q)) | (((new_local >> pos) & 1) << q)
+        out = np.empty_like(self.psi)
+        out[dst] = self.psi
+        self.psi = out
+
+    def measure(self, q: int) -> int:
+        one = ((self.idx >> q) & 1) == 1
+        p1 = float(np.sum(np.abs(self.psi[one]) ** 2))
+        bit = int(self.rng.random() < p1)
+        self.psi[one if bit == 0 else ~one] = 0
+        self.psi /= np.linalg.norm(self.psi)
+        return bit
+
+    def run(self, data=None, qmap=None) -> None:
+        for ci in self.qc.data if data is None else data:
+            op = ci.operation
+            qs = [qmap[b] if qmap else self.qc.find_bit(b).index for b in ci.qubits]
+            if op.name == "measure":
+                self.clbits[self.qc.find_bit(ci.clbits[0]).index] = self.measure(qs[0])
+            elif op.name == "reset":
+                if self.measure(qs[0]):  # sample the qubit, then flip it back to |0>
+                    self.apply_1q(np.array([[0, 1], [1, 0]]), qs[0])
+            elif op.name == "if_else":
+                clbit, value = op.condition
+                body = op.blocks[0] if self.clbits[self.qc.find_bit(clbit).index] == value else (
+                    op.blocks[1] if len(op.blocks) > 1 else None)
+                if body is not None:
+                    self.run(body.data, dict(zip(body.qubits, qs)))
+            elif isinstance(op, ModMulGate):
+                self.apply_perm(op, qs)
+            elif op.num_qubits == 1:
+                self.apply_1q(op.to_matrix(), qs[0])
+            else:
+                raise NotImplementedError(f"gate {op.name} is not supported by this simulator")
+
+
+def run_once(qc: QuantumCircuit, seed: int | None = None) -> str:
+    """Run the circuit for one shot and return the classical bits as a Qiskit-style bitstring."""
+    shot = _Shot(qc, np.random.default_rng(seed))
+    shot.run()
+    return "".join(str(b) for b in reversed(shot.clbits))
 
 
 def period_from_phase(y: int, t: int, a: int, n: int) -> int | None:
@@ -87,9 +158,7 @@ def period_from_phase(y: int, t: int, a: int, n: int) -> int | None:
 def find_order(a: int, n: int, seed: int | None = None) -> dict:
     """Run the quantum period finding once (1 shot) and post-process the measured phase."""
     qc, t = order_finding_circuit(a, n)
-    kwargs = {} if seed is None else {"seed_simulator": seed}
-    result = _SIM.run(qc, shots=1, memory=True, **kwargs).result()
-    y = int(result.get_memory(0)[0], 2)
+    y = int(run_once(qc, seed), 2)
     return {
         "a": a,
         "measured": y,
