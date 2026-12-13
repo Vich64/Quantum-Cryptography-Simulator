@@ -257,20 +257,19 @@ export default function Comparison() {
       </div>
       </details>
       <details className="compare-details compare-explainer">
-        <summary>What should you notice?</summary>
+        <summary>Understanding the results</summary>
         <section className="compare-notes" aria-labelledby="compare-takeaway">
-        <h2 id="compare-takeaway">What should you notice?</h2>
+        <h2 id="compare-takeaway">Understanding the results</h2>
         <p><b>Copying is not decrypting.</b> RSA ciphertext can be copied silently. In our BB84 attack, Eve measures and resends photons, which can introduce errors. These are different actions on different kinds of data.</p>
         <p><b>An error is evidence, not a verdict about Eve.</b> Noise also creates errors. Small samples can miss an attack. The 11% line is this demo’s decision rule, not a complete security proof.</p>
         <details className="compare-details">
-          <summary>Teaching limits and presentation notes</summary>
+          <summary>Demo limits</summary>
           <ul>
             <li>RSA here uses tiny keys and no padding. Real RSA encryption uses secure encoding such as OAEP. A bounded trial-division failure does not establish security.</li>
             <li>BB84 distributes a key; it does not directly encrypt the message. Real QKD also needs authenticated classical communication, error correction, key verification and privacy amplification. This app does not implement those security steps.</li>
             <li>The simulator can inspect both keys and Eve’s knowledge. Alice and Bob would not have this complete view during a real exchange.</li>
             <li>A sufficiently capable quantum computer running Shor’s algorithm threatens RSA. You can watch a simulated Shor run break a small lock in the RSA Lab. RSA does not represent every classical or post-quantum method.</li>
           </ul>
-          <p>Read more: <a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution" target="_blank" rel="noreferrer">IBM: quantum key distribution</a> · <a href="https://www.rfc-editor.org/rfc/rfc8017.html" target="_blank" rel="noreferrer">RSA encryption specification</a></p>
         </details>
       </section>
       </details>
